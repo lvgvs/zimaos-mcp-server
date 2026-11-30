@@ -30,17 +30,20 @@ explicit "reported ZimaOS configuration/state" caveats and graceful `unavailable
   `PUT /v2/zimaos/zt/status`) remain **deferred** (high lockout blast radius, no rollback API).
 - Legacy arbitrary-target proxy (`GET /v1/sys/proxy?url=...`, `ANY /v1/zt/*url`) is **NO-GO**.
 
-## 2. App Resource Usage (Queued for Track 3B Probe)
+## 2. App Resource Usage (Verified & Implemented in Track 3B)
 
-- **Lead:** Generated first-party frontend bundle (`/assets/vendor-api-apps-*.js`) includes
-  `ContainerMethodsApi.getAppUsageList` targeting `GET /usage` (default-path lead
-  `/v2/app_management/usage`, with `/v1/container` also constructed elsewhere in the app
-  bundle).
-- **Status:** **UNPROBED** — never tested with even a single live GET during Oct 2026.
-- **ZimaOS v1.8.0 signal:** Release notes mention improved memory information display on the
-  application details page.
-- **Track 3B action:** Perform a single guarded read-only live probe on ZimaOS v1.8.0 to
-  verify the exact active endpoint, response schema, units, and container-to-app mapping.
+- **Live probe on ZimaOS v1.8.0 (OBSERVED ON TEST VM, 2026-11-30):**
+  - `GET /v2/app_management/usage` returned HTTP `404` (`{"message":"no matching operation was found"}`).
+  - `GET /v1/container/usage` returned HTTP `200` (`{ success: 200, message: "ok", data: [...] }`)
+    containing per-app Docker container stat snapshots (`title`, `icon`, `data`, `previous`)
+    with `cpu_stats`, `memory_stats` (including `stats.inactive_file`), optional `networks`,
+    optional `blkio_stats.io_service_bytes_recursive`, `pids_stats`, and `read` timestamps.
+  - Stopped apps (`mcp-test-nginx`) and custom apps not tracked by ZimaOS usage reporting
+    (`compose-3312d0c25fc48cbe`) were omitted from `/v1/container/usage`.
+- **Implementation:** Exposed via bounded read-only MCP tool `get_app_resource_usage` (capped at
+  128 inspected entries, credential-screened titles, computed CPU% only when valid `previous`
+  deltas exist, working-set memory `usage - inactive_file`, explicit caveat that stopped/custom
+  apps may be omitted, and per-entry malformed degradation via `skippedEntries`).
 
 ## 3. Files API (Phase 10 — Remains Deferred)
 

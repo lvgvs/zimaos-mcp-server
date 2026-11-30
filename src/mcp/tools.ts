@@ -237,6 +237,23 @@ export function createMcpServer(deps: ToolDeps): McpServer {
   );
 
   server.registerTool(
+    "get_app_resource_usage",
+    {
+      title: "Read reported per-app container resource usage",
+      description:
+        "Return a bounded snapshot of reported per-app container CPU percentage, memory usage/working-set/limit, network bytes, block I/O bytes and PIDs from ZimaOS (/v1/container/usage). Missing or uncomputable metrics are omitted, not defaulted to zero. May omit stopped or custom apps not tracked by ZimaOS usage reporting. Read-only.",
+      annotations: {
+        readOnlyHint: true,
+        destructiveHint: false,
+        idempotentHint: true,
+        openWorldHint: true,
+      },
+      inputSchema: z.strictObject({}),
+    },
+    guard(async () => textResult(JSON.stringify(await deps.apps.getAppResourceUsage()))),
+  );
+
+  server.registerTool(
     "search_app_store",
     {
       title: "Search trusted App Store catalogs",
