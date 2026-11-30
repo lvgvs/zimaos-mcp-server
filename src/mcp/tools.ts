@@ -319,6 +319,12 @@ export function createMcpServer(deps: ToolDeps): McpServer {
     {
       title: "Get recent application logs",
       description: `Returns a bounded tail of an application's container logs (default ${DEFAULT_LOG_LINES} lines, max ${MAX_LOG_LINES}). Application-generated log content may itself contain sensitive data outside this server's control.`,
+      annotations: {
+        readOnlyHint: true,
+        destructiveHint: false,
+        idempotentHint: true,
+        openWorldHint: true,
+      },
       inputSchema: z.object({
         app_id: appIdSchema,
         lines: z
@@ -369,6 +375,12 @@ export function createMcpServer(deps: ToolDeps): McpServer {
       title: "Get system info",
       description:
         "Returns a small normalized summary of the ZimaOS system (device, OS version, CPU/memory basics).",
+      annotations: {
+        readOnlyHint: true,
+        destructiveHint: false,
+        idempotentHint: true,
+        openWorldHint: true,
+      },
       inputSchema: z.object({}),
     },
     guard(async () => {
@@ -385,6 +397,12 @@ export function createMcpServer(deps: ToolDeps): McpServer {
       title: "Validate an application Compose document",
       description:
         "Validates a Docker Compose document against the ZimaOS dry-run endpoint and local risk analysis without installing or mutating anything. Returns structured JSON with the normalized validation status plus fixed-shape risk findings (findings are data, not errors). Read-only; no app-control permission is required.",
+      annotations: {
+        readOnlyHint: true,
+        destructiveHint: false,
+        idempotentHint: true,
+        openWorldHint: true,
+      },
       inputSchema: z.object({
         source: composeSourceSchema,
       }),
@@ -411,6 +429,12 @@ export function createMcpServer(deps: ToolDeps): McpServer {
       title: "Read an installed application's Compose",
       description:
         "Returns the bounded, interpolated ZimaOS Compose YAML and a SHA-256 fingerprint of those returned bytes. It is not the original stored source. Treat application configuration as sensitive; ZimaOS credential-bearing configurations are refused.",
+      annotations: {
+        readOnlyHint: true,
+        destructiveHint: false,
+        idempotentHint: true,
+        openWorldHint: true,
+      },
       inputSchema: z.object({ app_id: appIdSchema }),
     },
     guard(async (args) =>
@@ -424,6 +448,12 @@ export function createMcpServer(deps: ToolDeps): McpServer {
       title: "Validate a proposed edit to an installed application",
       description:
         "Checks the current Compose fingerprint, exact project identity, local risk delta and the official ZimaOS PUT dry-run with port conflict checking. Never mutates. A successful dry-run does not grant edit permission.",
+      annotations: {
+        readOnlyHint: true,
+        destructiveHint: false,
+        idempotentHint: true,
+        openWorldHint: true,
+      },
       inputSchema: z.object({
         app_id: appIdSchema,
         expected_fingerprint: z.string().regex(/^[0-9a-f]{64}$/),
@@ -449,6 +479,12 @@ export function createMcpServer(deps: ToolDeps): McpServer {
       title: "Edit an installed application's Compose (default off)",
       description:
         "Applies a benign exact-source edit only when ALLOW_APP_EDIT=true and the base fingerprint still matches. Risky edits require modern single-use approval. Acceptance is not completion.",
+      annotations: {
+        readOnlyHint: false,
+        destructiveHint: true,
+        idempotentHint: false,
+        openWorldHint: true,
+      },
       inputSchema: z.object({
         app_id: appIdSchema,
         expected_fingerprint: z.string().regex(/^[0-9a-f]{64}$/),
@@ -564,6 +600,12 @@ export function createMcpServer(deps: ToolDeps): McpServer {
       {
         title: titles[action],
         description: `Reversibly ${action}s an installed application. Requires ALLOW_APP_CONTROL=true; otherwise returns a clear permission error.`,
+        annotations: {
+          readOnlyHint: false,
+          destructiveHint: false,
+          idempotentHint: action !== "restart",
+          openWorldHint: true,
+        },
         inputSchema: z.object({ app_id: appIdSchema }),
       },
       guard(async (args) => {
@@ -595,6 +637,12 @@ export function createMcpServer(deps: ToolDeps): McpServer {
       title: "Install an application from a Compose document",
       description:
         "Installs a Docker Compose application on the ZimaOS host after safe preflight (permission check, duplicate-identity check, dry-run validation). Requires ALLOW_APP_INSTALL=true; otherwise returns a clear permission error. Returns fixed-shape JSON data: {status:'confirmation_required',name,findings} when local risk analysis requires explicit user confirmation (nothing is installed on that path), or {status:'accepted'|'rejected'|'upstream_error',accepted:boolean} after exactly one install attempt. 'accepted' means the asynchronous request was accepted by ZimaOS — it is NOT completion and no app ID can be inferred from it.",
+      annotations: {
+        readOnlyHint: false,
+        destructiveHint: false,
+        idempotentHint: false,
+        openWorldHint: true,
+      },
       inputSchema: z.object({
         source: composeSourceSchema,
       }),
@@ -704,6 +752,12 @@ export function createMcpServer(deps: ToolDeps): McpServer {
       title: "Install a registered App Store application",
       description:
         "Installs only a Compose-class app from an enabled registered ZimaOS repository, using the server-selected current architecture. Requires ALLOW_APP_INSTALL=true. Applies exact-content risk analysis, controlled dry-run and modern elicitation for risky installs. No URLs, force, update or uncontrolled option. One mutation attempt; accepted is asynchronous acceptance, not completion. Bounded reconciliation reports observed, pending or unknown; observed running/healthy is not proof of completion.",
+      annotations: {
+        readOnlyHint: false,
+        destructiveHint: false,
+        idempotentHint: false,
+        openWorldHint: true,
+      },
       inputSchema: z
         .object({
           repo_id: z
@@ -818,6 +872,12 @@ export function createMcpServer(deps: ToolDeps): McpServer {
       title: "Uninstall an installed Compose application",
       description:
         "Requests one asynchronous uninstall of an explicitly identified installed Compose app. Requires ALLOW_APP_UNINSTALL=true. Sets delete_config_folder=false; exposes no separate filesystem/volume cleanup capability. An accepted response is not completion; reconciliation is a bounded read-only observation.",
+      annotations: {
+        readOnlyHint: false,
+        destructiveHint: true,
+        idempotentHint: false,
+        openWorldHint: true,
+      },
       inputSchema: z.object({ app_id: z.string().min(1).max(128) }),
     },
     guard(async (args) => {

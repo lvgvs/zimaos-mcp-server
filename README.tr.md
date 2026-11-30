@@ -124,6 +124,23 @@ MCP istemcisini şu başlığı gönderecek şekilde yapılandırın:
 Authorization: Bearer <MCP_AUTH_TOKEN>
 ```
 
+### Hermes Agent
+
+[Hermes Agent](https://hermes-agent.nousresearch.com/docs) istemcisini Streamable HTTP
+üzerinden bağlarken, Hermes'in önce legacy `initialize` yerine modern MCP `2026-07-28`
+protokolünü müzakere etmesi için `protocol: stateless` ayarını ekleyin. `protocol: stateless`
+olmadan Hermes varsayılan `protocol: auto` (önce legacy) kipinde bağlanır ve riskli Compose
+kurulum/düzenleme onayları (`input_required` form elicitation) fail-closed olarak reddedilir:
+
+```yaml
+mcp_servers:
+  zimaos:
+    url: "http://<zima-host>:3900/mcp"
+    protocol: stateless
+    headers:
+      Authorization: "Bearer ${ZIMAOS_MCP_TOKEN}"
+```
+
 ## Araç referansı
 
 | Araç                                     | Değişiklik yapar mı? | Not                                                                                                       |

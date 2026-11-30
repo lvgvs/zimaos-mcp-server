@@ -1,7 +1,7 @@
 # ---------------------------------------------------------------------------
 # Build stage: full toolchain, dev dependencies, TypeScript compile.
 # ---------------------------------------------------------------------------
-FROM node:22-alpine@sha256:0a7108bf6c7bf5de370ffb1a3ed6be93d405b43ff159f681a8d18c0e2bc2e402 AS build
+FROM node:22-alpine@sha256:1314fb30ec37592d5845e5a160d522c0e680972aa534549940b8d73bde88481a AS build
 WORKDIR /app
 
 # Install all deps (incl. dev) so tsc can run.
@@ -16,7 +16,7 @@ RUN npm run build && rm -rf node_modules
 # ---------------------------------------------------------------------------
 # Runtime stage: production dependencies only, non-root user.
 # ---------------------------------------------------------------------------
-FROM node:22-alpine@sha256:0a7108bf6c7bf5de370ffb1a3ed6be93d405b43ff159f681a8d18c0e2bc2e402 AS runtime
+FROM node:22-alpine@sha256:1314fb30ec37592d5845e5a160d522c0e680972aa534549940b8d73bde88481a AS runtime
 LABEL org.opencontainers.image.source="https://github.com/lvgvs/zimaos-mcp-server"
 ENV NODE_ENV=production
 WORKDIR /app
