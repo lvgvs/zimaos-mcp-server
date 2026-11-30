@@ -32,4 +32,13 @@ This server can perform privileged homelab operations through supported ZimaOS A
 
 Known documented limitations are not automatically vulnerabilities, but reports showing that a limitation can bypass an intended security boundary are welcome.
 
+Static MCP bearer credentials are server-level grants, not per-user identities. Optional
+OAuth uses an external authorization server; token scopes can only restrict deployment policy.
+Default offline JWT verification cannot guarantee immediate per-token revocation. The optional
+JWT-plus-introspection profile additionally requires a live authenticated provider check on every
+request and fails closed on its failure; protect its separate introspection client secret.
+Bearer tokens can be replayed after theft. Use HTTPS, short-lived OAuth access tokens, private credential
+storage and provider grant/refresh-token revocation. See the
+[authentication contract and rollout status](docs/AUTHENTICATION.md) before deploying OAuth.
+
 See [README.md](README.md) and [PROJECT.md](PROJECT.md) for the documented security model and product boundary.

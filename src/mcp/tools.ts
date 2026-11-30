@@ -36,8 +36,11 @@ import type { SystemService } from "../zimaos/systemService.js";
 import { assertStoreSelection } from "../zimaos/storeCatalog.js";
 import { validateStoreSearchInput } from "../zimaos/storeDiscovery.js";
 import { VERSION } from "../version.js";
+import { mutationAuthorization } from "../auth/scopes.js";
 
 export interface ToolDeps {
+  /** Set only by the authenticated HTTP factory; static credentials do not require scopes. */
+  oauth?: boolean;
   apps: AppService;
   system: SystemService;
   permissions: PermissionLayer;
@@ -114,6 +117,7 @@ export function createMcpServer(deps: ToolDeps): McpServer {
     "restart_device",
     {
       title: "Request device restart",
+      ...mutationAuthorization("restart_device", deps.oauth),
       description:
         "Disruptive: request one ZimaOS device restart, interrupting all applications and connections. Requires independent ALLOW_SYSTEM_CONTROL=true. Sends one fixed supported API write, never retries or reauthenticates to replay it. accepted is request acknowledgment only; completion is always unverified. Unknown outcome may already have restarted the device: do not automatically retry. No shutdown, arbitrary state, shell or OS installation.",
       annotations: {
@@ -477,6 +481,7 @@ export function createMcpServer(deps: ToolDeps): McpServer {
     "edit_app_compose",
     {
       title: "Edit an installed application's Compose (default off)",
+      ...mutationAuthorization("edit_app_compose", deps.oauth),
       description:
         "Applies a benign exact-source edit only when ALLOW_APP_EDIT=true and the base fingerprint still matches. Risky edits require modern single-use approval. Acceptance is not completion.",
       annotations: {
@@ -599,6 +604,7 @@ export function createMcpServer(deps: ToolDeps): McpServer {
       name,
       {
         title: titles[action],
+        ...mutationAuthorization(name, deps.oauth),
         description: `Reversibly ${action}s an installed application. Requires ALLOW_APP_CONTROL=true; otherwise returns a clear permission error.`,
         annotations: {
           readOnlyHint: false,
@@ -634,6 +640,7 @@ export function createMcpServer(deps: ToolDeps): McpServer {
   server.registerTool(
     "install_app_from_compose",
     {
+      ...mutationAuthorization("install_app_from_compose", deps.oauth),
       title: "Install an application from a Compose document",
       description:
         "Installs a Docker Compose application on the ZimaOS host after safe preflight (permission check, duplicate-identity check, dry-run validation). Requires ALLOW_APP_INSTALL=true; otherwise returns a clear permission error. Returns fixed-shape JSON data: {status:'confirmation_required',name,findings} when local risk analysis requires explicit user confirmation (nothing is installed on that path), or {status:'accepted'|'rejected'|'upstream_error',accepted:boolean} after exactly one install attempt. 'accepted' means the asynchronous request was accepted by ZimaOS — it is NOT completion and no app ID can be inferred from it.",
@@ -750,6 +757,7 @@ export function createMcpServer(deps: ToolDeps): McpServer {
     "install_app_from_store",
     {
       title: "Install a registered App Store application",
+      ...mutationAuthorization("install_app_from_store", deps.oauth),
       description:
         "Installs only a Compose-class app from an enabled registered ZimaOS repository, using the server-selected current architecture. Requires ALLOW_APP_INSTALL=true. Applies exact-content risk analysis, controlled dry-run and modern elicitation for risky installs. No URLs, force, update or uncontrolled option. One mutation attempt; accepted is asynchronous acceptance, not completion. Bounded reconciliation reports observed, pending or unknown; observed running/healthy is not proof of completion.",
       annotations: {
@@ -870,6 +878,7 @@ export function createMcpServer(deps: ToolDeps): McpServer {
     "uninstall_app",
     {
       title: "Uninstall an installed Compose application",
+      ...mutationAuthorization("uninstall_app", deps.oauth),
       description:
         "Requests one asynchronous uninstall of an explicitly identified installed Compose app. Requires ALLOW_APP_UNINSTALL=true. Sets delete_config_folder=false; exposes no separate filesystem/volume cleanup capability. An accepted response is not completion; reconciliation is a bounded read-only observation.",
       annotations: {
