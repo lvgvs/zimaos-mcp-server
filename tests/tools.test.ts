@@ -205,6 +205,7 @@ describe("MCP tools (mocked services)", () => {
           "get_app_compose",
           "get_app_health",
           "get_app_logs",
+          "get_app_resource_usage",
           "get_app_store_details",
           "get_network_interface_settings",
           "get_network_interfaces",
@@ -251,6 +252,7 @@ describe("MCP tools (mocked services)", () => {
       get_app: readOnly,
       get_app_health: readOnly,
       get_app_logs: readOnly,
+      get_app_resource_usage: readOnly,
       list_app_containers: readOnly,
       get_system_info: readOnly,
       get_system_resources: readOnly,
@@ -316,7 +318,7 @@ describe("MCP tools (mocked services)", () => {
     const { client, serverTransport } = await connect(makeDeps());
     try {
       const { tools } = await client.listTools();
-      expect(tools).toHaveLength(24);
+      expect(tools).toHaveLength(25);
       for (const tool of tools) {
         expect(tool.annotations, `missing annotations for ${tool.name}`).toEqual(
           expected[tool.name],

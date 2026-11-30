@@ -20,10 +20,11 @@ ZimaOS kimlik bilgilerini tutan tek bileşen bu sunucudur. Ürün; keyfî shell 
 Docker socket erişimi, ayrıcalıklı container erişimi veya ZimaOS'un dahili
 dosya/veritabanlarının doğrudan değiştirilmesini sunmaz.
 
-**Sürüm: 0.5.0.** Bu kaynak kod aşağıdaki 24 aracın tamamını (16 salt okunur, 8 değişiklik
+**Sürüm: 0.5.0.** Bu kaynak kod aşağıdaki 25 aracın tamamını (17 salt okunur, 8 değişiklik
 yapan); isteğe bağlı haricî OAuth 2.1 Kaynak Sunucusu (çift mod) desteğini, salt okunur ağ
-tanılamasını, eksiksiz MCP araç annotation'larını, sertleştirilmiş HTTP sınırını ve Hermes
-Agent kurulum notlarını içerir. Yayımlanan imajlar ve tam kurulum dosyaları için
+tanılamasını, uygulama bazlı kaynak kullanımı anlık görüntüsünü, eksiksiz MCP araç
+annotation'larını, sertleştirilmiş HTTP sınırını ve Hermes Agent kurulum notlarını içerir.
+Yayımlanan imajlar ve tam kurulum dosyaları için
 [GitHub sürüm kayıtlarını](https://github.com/lvgvs/zimaos-mcp-server/releases) kullanın.
 
 ## Yetenekler
@@ -169,6 +170,7 @@ gerektirir. Statik bearer istekleri OAuth scope'u olmadan mevcut bayrak modelini
 | `get_app_store_details`                  | hayır                | Güvenilir tam depo/uygulama çifti için herkese açık metadata.                                                    |
 | `get_app_health`                         | hayır                | Mevcut uygulama/container sağlık bilgisi ve açık container okuma durumu.                                         |
 | `get_app_logs`                           | hayır                | Sınırlandırılmış son loglar; varsayılan 100, maksimum 500 satır.                                                 |
+| `get_app_resource_usage`                 | hayır                | Uygulama bazlı sınırlı container CPU/bellek/ağ/blok-GÇ/PID görüntüsü; durmuş/özel uygulamalar eksik olabilir.    |
 | `list_app_containers`                    | hayır                | Uygulamanın container/service ve port bilgileri ile isteğe bağlı bildirilen ana service işaretleri.              |
 | `get_system_info`                        | hayır                | Küçük normalize edilmiş ZimaOS sistem özeti.                                                                     |
 | `get_system_resources`                   | hayır                | Mevcut örneklenmiş CPU/bellek/sistem dosya sistemi ölçümleri; ağ veya sağlık kararı yoktur.                      |

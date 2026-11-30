@@ -915,6 +915,14 @@ export class ZimaOsClient {
     });
   }
 
+  /** Reported per-app container usage snapshot: GET /v1/container/usage. */
+  async getAppResourceUsage(): Promise<unknown> {
+    return this.authedRequest("GET", "/v1/container/usage", undefined, this.timeoutMs, {
+      kind: "json",
+      limitBytes: 512 * 1024,
+    });
+  }
+
   /** Device info: GET /v2/zimaos/device/info -> bare payload (no envelope). */
   async getDeviceInfo(timeoutMs = this.timeoutMs): Promise<Record<string, unknown>> {
     const body = await this.authedRequest(

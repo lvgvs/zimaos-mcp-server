@@ -12,6 +12,7 @@ import { assertStoreSelection, type StoreSelection } from "./storeCatalog.js";
 import { getAppStoreDetails, searchAppStore } from "./storeDiscoveryService.js";
 import type { StoreSearchResult } from "./storeDiscoveryService.js";
 import type { StoreDiscoveryDetail } from "./storeDiscovery.js";
+import { normalizeAppUsage, type AppUsage } from "./appUsage.js";
 
 import type {
   HealthProbeResult,
@@ -721,6 +722,14 @@ export class AppService {
         principal,
       });
       return this.attemptInstallOnce(source, preflight.name);
+    });
+  }
+
+  /** Reported per-app container resource usage snapshot (bounded, read-only). */
+  async getAppResourceUsage(): Promise<AppUsage> {
+    const raw = await this.client.getAppResourceUsage();
+    return normalizeAppUsage(raw, {
+      acceptsMetadata: (v) => this.client.isAppMetadataSafe(v),
     });
   }
 

@@ -404,7 +404,7 @@ describe("dual-auth HTTP boundary", () => {
     const s = await start();
     const c = await s.connect(await s.sign());
     try {
-      expect((await c.client.listTools()).tools).toHaveLength(24);
+      expect((await c.client.listTools()).tools).toHaveLength(25);
       expect(
         (await c.client.callTool({ name: "list_apps", arguments: {} })).isError,
       ).not.toBe(true);
