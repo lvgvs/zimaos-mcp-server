@@ -6,6 +6,27 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.4.2] - 2026-11-30
+
+### Security
+
+- Reject malformed HTTP request targets with HTTP 400 (`{"error":"invalid_request"}`)
+  without reflecting input or terminating the Node.js process before authentication.
+- Reject duplicate `Authorization` headers fail-closed with HTTP 401 before invoking MCP.
+- Upgrade production and transitive dependencies (`@modelcontextprotocol/server`,
+  `@modelcontextprotocol/node`, `zod`, `hono`, `@hono/node-server`) and refresh the pinned
+  `node:22-alpine` base image digest, resolving all 12 open Dependabot security alerts
+  (`npm audit --omit=dev`: 0 vulnerabilities).
+
+### Changed
+
+- Add explicit MCP tool annotations (`readOnlyHint`, `destructiveHint`, `idempotentHint`,
+  `openWorldHint`) across all 21 tools (`13` read-only, `8` mutating).
+- Document Hermes Agent `protocol: stateless` configuration in both `README.md` and
+  `README.tr.md` for modern `2026-07-28` risky Compose approval negotiation.
+- Clean up stale development Compose template comment and add Dependabot major-version
+  ignore rules to stay on Node 22 LTS and TypeScript 5.x.
+
 ## [0.4.1] - 2026-10-13
 
 ### Fixed

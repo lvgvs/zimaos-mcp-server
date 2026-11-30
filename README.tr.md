@@ -20,9 +20,9 @@ ZimaOS kimlik bilgilerini tutan tek bileşen bu sunucudur. Ürün; keyfî shell 
 Docker socket erişimi, ayrıcalıklı container erişimi veya ZimaOS'un dahili
 dosya/veritabanlarının doğrudan değiştirilmesini sunmaz.
 
-**Sürüm: 0.4.1.** Bu kaynak kod aşağıdaki 21 aracın tamamını; iyileştirilmiş uygulama adlarını,
-bildirilen ana service ilişkilerini ve sağlık çıktısında açık container okuma durumunu içerir.
-Yayımlanan imajlar ve tam kurulum dosyaları için
+**Sürüm: 0.4.2.** Bu kaynak kod aşağıdaki 21 aracın tamamını; eksiksiz MCP araç
+annotation'larını, sertleştirilmiş HTTP sınırını, güncellenmiş bağımlılıkları ve Hermes Agent
+kurulum notlarını içerir. Yayımlanan imajlar ve tam kurulum dosyaları için
 [GitHub sürüm kayıtlarını](https://github.com/lvgvs/zimaos-mcp-server/releases) kullanın.
 
 ## Yetenekler
@@ -341,7 +341,7 @@ entegrasyon testleri ayrıdır ve commit edilmiş kimlik bilgilerine bağlı de�
 
 ## Belgeler
 
-- [Sürümler](https://github.com/lvgvs/zimaos-mcp-server/releases) ve [v0.4.1 notları](docs/RELEASE-NOTES-v0.4.1.md).
+- [Sürümler](https://github.com/lvgvs/zimaos-mcp-server/releases) ve [v0.4.2 notları](docs/RELEASE-NOTES-v0.4.2.md).
 - [Araç kullanımı ve güvenlik semantiği](docs/TOOL-USAGE.tr.md).
 - [Katkıda bulunma](CONTRIBUTING.md) — katkıda bulunanlar için kurulum, kontroller ve pull request yönergeleri.
 - [Güvenlik politikası](SECURITY.md) — güvenlik açığı bildirimi ve bakım politikası.
