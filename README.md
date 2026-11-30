@@ -19,10 +19,10 @@ The server is the only component that holds ZimaOS credentials. It does not expo
 arbitrary shell execution, the Docker socket, privileged container access, or direct
 ZimaOS internal-file/database manipulation.
 
-**Version: 0.4.1.** This source includes all 21 tools below, with refined application names,
-reported main-service relationships and explicit container-read status in health output.
-Use the [GitHub Release records](https://github.com/lvgvs/zimaos-mcp-server/releases) for
-published images and exact installation assets.
+**Version: 0.4.2.** This source includes all 21 tools below with complete MCP tool
+annotations, hardened HTTP boundary handling, patched dependencies and Hermes Agent setup
+guidance. Use the [GitHub Release records](https://github.com/lvgvs/zimaos-mcp-server/releases)
+for published images and exact installation assets.
 
 ## Capabilities
 
@@ -329,7 +329,7 @@ testing is separate and never depends on committed credentials.
 
 ## Documentation
 
-- [Releases](https://github.com/lvgvs/zimaos-mcp-server/releases) and [v0.4.1 notes](docs/RELEASE-NOTES-v0.4.1.md).
+- [Releases](https://github.com/lvgvs/zimaos-mcp-server/releases) and [v0.4.2 notes](docs/RELEASE-NOTES-v0.4.2.md).
 - [Tool usage and safety semantics](docs/TOOL-USAGE.md).
 - [Contributing](CONTRIBUTING.md) — setup, checks and pull request guidance for contributors.
 - [Security policy](SECURITY.md) — vulnerability reporting and maintenance policy.
