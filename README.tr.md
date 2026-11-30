@@ -20,10 +20,11 @@ ZimaOS kimlik bilgilerini tutan tek bileşen bu sunucudur. Ürün; keyfî shell 
 Docker socket erişimi, ayrıcalıklı container erişimi veya ZimaOS'un dahili
 dosya/veritabanlarının doğrudan değiştirilmesini sunmaz.
 
-**Sürüm: 0.5.0.** Bu kaynak kod aşağıdaki 21 aracın tamamını; isteğe bağlı haricî OAuth 2.1
-Kaynak Sunucusu (çift mod) desteğini, eksiksiz MCP araç annotation'larını, sertleştirilmiş
-HTTP sınırını ve Hermes Agent kurulum notlarını içerir. Yayımlanan imajlar ve tam kurulum
-dosyaları için [GitHub sürüm kayıtlarını](https://github.com/lvgvs/zimaos-mcp-server/releases) kullanın.
+**Sürüm: 0.5.0.** Bu kaynak kod aşağıdaki 24 aracın tamamını (16 salt okunur, 8 değişiklik
+yapan); isteğe bağlı haricî OAuth 2.1 Kaynak Sunucusu (çift mod) desteğini, salt okunur ağ
+tanılamasını, eksiksiz MCP araç annotation'larını, sertleştirilmiş HTTP sınırını ve Hermes
+Agent kurulum notlarını içerir. Yayımlanan imajlar ve tam kurulum dosyaları için
+[GitHub sürüm kayıtlarını](https://github.com/lvgvs/zimaos-mcp-server/releases) kullanın.
 
 ## Yetenekler
 
@@ -44,9 +45,10 @@ dosyaları için [GitHub sürüm kayıtlarını](https://github.com/lvgvs/zimaos
 - **Kurulu uygulamaları yönetme:** uygulamaları başlatma, durdurma ve yeniden başlatma;
   mevcut uygulama Compose'unu güvenlik, eski durum ve risk kontrolleri altında düzenleme;
   mevcut yapılandırmayı koruma isteği ve belgelenmiş saklama sınırlamalarıyla uygulama kaldırma.
-- **Sistem tanılama bilgilerini okuma:** ZimaOS sistem bilgilerini, örneklenmiş CPU/bellek ve
-  sistem dosya sistemi kaynaklarını, desteklenen işletim sistemi güncelleme bildirimlerini
-  ve kurucu durumunu inceleme.
+- **Sistem ve ağ tanılama bilgilerini okuma:** ZimaOS sistem bilgilerini, örneklenmiş
+  CPU/bellek ve sistem dosya sistemi kaynaklarını, desteklenen işletim sistemi güncelleme
+  bildirimleri ile kurucu durumunu ve ZimaOS tarafından bildirilen ağ arayüzlerini, arayüz
+  bazlı IPv4/IPv6 ayarlarını ve ZeroTier hizmet durumunu (salt okunur) inceleme.
 - **Cihazı yeniden başlatma:** ayrı, varsayılan olarak kapalı bir izinle ZimaOS'un
   desteklenen API'si üzerinden yeniden başlatma isteme. Uygulamalar ve bağlantılar kesilir.
 - **Değişiklik izinlerini bağımsız seçme:** tüm değişiklik yetenekleri ayrı, varsayılan olarak
@@ -159,27 +161,30 @@ OAuth istekleri ayrıca `mcp:read` gerektirir; değişiklikler eşleşen
 [OAuth scope'unu](docs/AUTHENTICATION.tr.md#izin-kesişimi) **ve** aşağıdaki izni birlikte
 gerektirir. Statik bearer istekleri OAuth scope'u olmadan mevcut bayrak modelini korur.
 
-| Araç                                     | Değişiklik yapar mı? | Not                                                                                                       |
-| ---------------------------------------- | -------------------- | --------------------------------------------------------------------------------------------------------- |
-| `list_apps`                              | hayır                | Kurulu Compose uygulamalarını yerelleştirilmiş adlar ve isteğe bağlı bildirilen ana service ile listeler. |
-| `get_app`                                | hayır                | Tek uygulamanın normalize edilmiş ayrıntıları; listedekiyle aynı bildirilen metadata.                     |
-| `search_app_store`                       | hayır                | Etkin kayıtlı v2 HTTP Compose kataloglarında sınırlı arama.                                               |
-| `get_app_store_details`                  | hayır                | Güvenilir tam depo/uygulama çifti için herkese açık metadata.                                             |
-| `get_app_health`                         | hayır                | Mevcut uygulama/container sağlık bilgisi ve açık container okuma durumu.                                  |
-| `get_app_logs`                           | hayır                | Sınırlandırılmış son loglar; varsayılan 100, maksimum 500 satır.                                          |
-| `list_app_containers`                    | hayır                | Uygulamanın container/service ve port bilgileri ile isteğe bağlı bildirilen ana service işaretleri.       |
-| `get_system_info`                        | hayır                | Küçük normalize edilmiş ZimaOS sistem özeti.                                                              |
-| `get_system_resources`                   | hayır                | Mevcut örneklenmiş CPU/bellek/sistem dosya sistemi ölçümleri; ağ veya sağlık kararı yoktur.               |
-| `get_os_update_status`                   | hayır                | İşletim sistemi sürümleri, bildirim sınıfı, kurucu durumu ve beta aboneliği.                              |
-| `restart_device`                         | evet                 | `ALLOW_SYSTEM_CONTROL=true` gerekir; tek yeniden başlatma isteği, kabul tamamlanma değildir.              |
-| `validate_app_compose`                   | hayır                | Yerel risk analizi + resmi ZimaOS dry run.                                                                |
-| `get_app_compose`                        | hayır                | Interpolate edilmiş Compose + SHA-256 fingerprint. Çıktıyı hassas kabul edin.                             |
-| `validate_app_compose_change`            | hayır                | Önerilen değişikliği risk delta ve stale-base kontrolleriyle doğrular.                                    |
-| `start_app` / `stop_app` / `restart_app` | evet                 | `ALLOW_APP_CONTROL=true` gerekir.                                                                         |
-| `install_app_from_compose`               | evet                 | `ALLOW_APP_INSTALL=true` gerekir; riskli değişiklikler onay ister.                                        |
-| `install_app_from_store`                 | evet                 | Aynı kurulum izni; yalnızca kayıtlı katalog kimlikleriyle kontrollü, tek denemelik kurulum.               |
-| `uninstall_app`                          | evet                 | `ALLOW_APP_UNINSTALL=true` gerekir; `delete_config_folder=false` gönderir.                                |
-| `edit_app_compose`                       | evet                 | `ALLOW_APP_EDIT=true` gerekir; optimistic base-fingerprint kontrolü kullanır.                             |
+| Araç                                     | Değişiklik yapar mı? | Not                                                                                                              |
+| ---------------------------------------- | -------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `list_apps`                              | hayır                | Kurulu Compose uygulamalarını yerelleştirilmiş adlar ve isteğe bağlı bildirilen ana service ile listeler.        |
+| `get_app`                                | hayır                | Tek uygulamanın normalize edilmiş ayrıntıları; listedekiyle aynı bildirilen metadata.                            |
+| `search_app_store`                       | hayır                | Etkin kayıtlı v2 HTTP Compose kataloglarında sınırlı arama.                                                      |
+| `get_app_store_details`                  | hayır                | Güvenilir tam depo/uygulama çifti için herkese açık metadata.                                                    |
+| `get_app_health`                         | hayır                | Mevcut uygulama/container sağlık bilgisi ve açık container okuma durumu.                                         |
+| `get_app_logs`                           | hayır                | Sınırlandırılmış son loglar; varsayılan 100, maksimum 500 satır.                                                 |
+| `list_app_containers`                    | hayır                | Uygulamanın container/service ve port bilgileri ile isteğe bağlı bildirilen ana service işaretleri.              |
+| `get_system_info`                        | hayır                | Küçük normalize edilmiş ZimaOS sistem özeti.                                                                     |
+| `get_system_resources`                   | hayır                | Mevcut örneklenmiş CPU/bellek/sistem dosya sistemi ölçümleri; ağ veya sağlık kararı yoktur.                      |
+| `get_network_interfaces`                 | hayır                | ZimaOS'un bildirdiği ağ arayüzleri/yuvaları (en fazla 128); ölçülmüş bant genişliği değildir.                    |
+| `get_network_interface_settings`         | hayır                | Tek bir adlandırılmış arayüz için bildirilen IPv4/IPv6 ayarları; desteklenmeyenlerde `unavailable` döner.        |
+| `get_zerotier_status`                    | hayır                | Bildirilen ZeroTier hizmet durumu (`online`/`offline`/`unknown`/`unavailable`); erişilebilirlik kanıtı değildir. |
+| `get_os_update_status`                   | hayır                | İşletim sistemi sürümleri, bildirim sınıfı, kurucu durumu ve beta aboneliği.                                     |
+| `restart_device`                         | evet                 | `ALLOW_SYSTEM_CONTROL=true` gerekir; tek yeniden başlatma isteği, kabul tamamlanma değildir.                     |
+| `validate_app_compose`                   | hayır                | Yerel risk analizi + resmi ZimaOS dry run.                                                                       |
+| `get_app_compose`                        | hayır                | Interpolate edilmiş Compose + SHA-256 fingerprint. Çıktıyı hassas kabul edin.                                    |
+| `validate_app_compose_change`            | hayır                | Önerilen değişikliği risk delta ve stale-base kontrolleriyle doğrular.                                           |
+| `start_app` / `stop_app` / `restart_app` | evet                 | `ALLOW_APP_CONTROL=true` gerekir.                                                                                |
+| `install_app_from_compose`               | evet                 | `ALLOW_APP_INSTALL=true` gerekir; riskli değişiklikler onay ister.                                               |
+| `install_app_from_store`                 | evet                 | Aynı kurulum izni; yalnızca kayıtlı katalog kimlikleriyle kontrollü, tek denemelik kurulum.                      |
+| `uninstall_app`                          | evet                 | `ALLOW_APP_UNINSTALL=true` gerekir; `delete_config_folder=false` gönderir.                                       |
+| `edit_app_compose`                       | evet                 | `ALLOW_APP_EDIT=true` gerekir; optimistic base-fingerprint kontrolü kullanır.                                    |
 
 ## İzinler ve güvenlik
 

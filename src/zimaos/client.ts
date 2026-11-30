@@ -885,6 +885,36 @@ export class ZimaOsClient {
     });
   }
 
+  /** Reported network interfaces/slots: GET /v2/zimaos/network/interfaces -> bare array. */
+  async getNetworkInterfaces(): Promise<unknown> {
+    return this.authedRequest(
+      "GET",
+      "/v2/zimaos/network/interfaces",
+      undefined,
+      this.timeoutMs,
+      { kind: "json", limitBytes: 128 * 1024 },
+    );
+  }
+
+  /** Reported per-interface IP settings: GET /v2/zimaos/network/settings?interface_name=<name>. */
+  async getNetworkInterfaceSettings(interfaceName: string): Promise<unknown> {
+    return this.authedRequest(
+      "GET",
+      `/v2/zimaos/network/settings?interface_name=${encodeURIComponent(interfaceName)}`,
+      undefined,
+      this.timeoutMs,
+      { kind: "json", limitBytes: 64 * 1024 },
+    );
+  }
+
+  /** Reported ZeroTier service state: GET /v2/zimaos/zt/info -> bare object. */
+  async getZeroTierInfo(): Promise<unknown> {
+    return this.authedRequest("GET", "/v2/zimaos/zt/info", undefined, this.timeoutMs, {
+      kind: "json",
+      limitBytes: 32 * 1024,
+    });
+  }
+
   /** Device info: GET /v2/zimaos/device/info -> bare payload (no envelope). */
   async getDeviceInfo(timeoutMs = this.timeoutMs): Promise<Record<string, unknown>> {
     const body = await this.authedRequest(

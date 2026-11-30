@@ -6,13 +6,14 @@ Oct 2026, updated with the 2026-11-30 audit and re-evaluation dispositions.
 For full historical captures, see
 [`docs/archive/RESEARCH-history-2026-10.md`](../archive/RESEARCH-history-2026-10.md).
 
-## 1. Network Diagnostics (Phase 9 — Queued for Track 3A Revival)
+## 1. Network Diagnostics (Phase 9 — Implemented in Track 3A)
 
 Under the 2026-11-30 pragmatic reported-state read-only decision (`DECISIONS.md`), the
-verified read-only network endpoints below are eligible for bounded read-only MCP tools with
-explicit "reported ZimaOS configuration/state" caveats and graceful error degradation.
+verified read-only network endpoints below are exposed via three bounded read-only MCP tools
+(`get_network_interfaces`, `get_network_interface_settings`, `get_zerotier_status`) with
+explicit "reported ZimaOS configuration/state" caveats and graceful `unavailable` degradation.
 
-### Verified Endpoints (OBSERVED ON TEST VM, ZimaOS v1.7.1)
+### Verified Endpoints (OBSERVED ON TEST VM, ZimaOS v1.7.1 & v1.8.0)
 
 | Endpoint                                                | Observed Response                                                                                                                                                                            | Caveats & Normalization Rules                                                                                                                                                        |
 | ------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |

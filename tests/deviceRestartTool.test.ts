@@ -56,7 +56,7 @@ describe("restart_device wire boundary", () => {
     const h = await harness(true);
     try {
       const { tools } = await h.client.listTools();
-      expect(tools).toHaveLength(21);
+      expect(tools).toHaveLength(24);
       expect(tools.find((t) => t.name === "restart_device")).toMatchObject({
         inputSchema: { type: "object", additionalProperties: false },
         annotations: {
