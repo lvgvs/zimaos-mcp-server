@@ -6,6 +6,36 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-11-30
+
+### Added
+
+- Read-only network diagnostics (`get_network_interfaces`, `get_network_interface_settings`,
+  `get_zerotier_status`) backed by supported ZimaOS APIs (`/v2/zimaos/network/interfaces`,
+  `/v2/zimaos/network/settings`, `/v2/zimaos/zt/info`), with strict interface-name validation,
+  credential screening, explicit reported-state caveats, and graceful `status: "unavailable"`
+  degradation on unsupported virtual/remote interfaces or unavailable ZeroTier service.
+- Read-only per-app container resource usage (`get_app_resource_usage`) backed by
+  `/v1/container/usage`, reporting bounded per-app CPU percentage (computed only from valid
+  previous-sample deltas), memory usage/working-set/limit/usedPercent, optional network rx/tx
+  bytes, block I/O read/write bytes, and PIDs, with credential screening and per-entry
+  malformed degradation (`skippedEntries`).
+
+### Changed
+
+- Public MCP surface expands from 21 to **25 tools** (`17` read-only, `8` mutating) with
+  complete MCP tool annotations and zero changes to default-off mutation gates.
+- Updated `README.md` and `README.tr.md` with EN/TR parity and updated API research records.
+
+### Known limitations
+
+- Reported network diagnostics and ZeroTier status reflect ZimaOS configuration/service
+  state, not proven kernel routing, measured throughput, or external reachability.
+- `get_app_resource_usage` reflects `/v1/container/usage` and may omit stopped or custom
+  apps not tracked by ZimaOS usage reporting.
+- `update_app` remains deferred pending an observed authentic `updateAvailable === true`
+  transition on ZimaOS v1.8.0+.
+
 ## [0.5.0] - 2026-11-30
 
 ### Added

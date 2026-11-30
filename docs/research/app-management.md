@@ -81,10 +81,15 @@ For raw Sept–Oct 2026 logs and captures, see
     (verified live on ZimaOS v1.8.0 on 2026-11-30).
   - A forced refresh on a custom-associated import does not establish ordinary native update
     eligibility and must not be shipped as a `force=true` bypass.
-- **Track 3C reopening strategy:**
-  - Stop waiting passively on `n8n`/`plex`. Select an actively updated official App Store
-    application (e.g., `emby`, `libredb-studio`, or similar recently bumped catalog entry) to
-    observe a real `updateAvailable: true` transition on ZimaOS v1.8.0+.
-  - Target a narrow contract: independent default-off `ALLOW_APP_UPDATE=false`, `force=false`
-    hardcoded, eligible only when `updateAvailable === true`, single non-retried dispatch,
-    and bounded read-only reconciliation.
+- **Live ZimaOS v1.8.0 experiment (2026-11-30, OBSERVED ON TEST VM):**
+  - Installed official App Store app `memos` using an older image tag (`neosmemo/memos:0.27.0`
+    while the official catalog specified `0.28.0`) with `uncontrolled=false`.
+  - `PATCH /v2/app_management/compose/memos?force=false` returned HTTP `200`
+    `{"message":"app 'Memos' is up to date"}` and left the image at `0.27.0`, indicating that
+    `PATCH ?force=false` checks the currently configured image tag against the registry rather
+    than rewriting the Compose tag from the store catalog. Disposable `memos` was uninstalled.
+  - **Disposition:** Keep `update_app` deferred until an authentic `updateAvailable === true`
+    transition is observed on ZimaOS v1.8.0+ (e.g., an official app whose configured mutable
+    tag/digest updates upstream). Target contract remains unchanged: independent default-off
+    `ALLOW_APP_UPDATE=false`, `force=false` hardcoded, eligible only when
+    `updateAvailable === true`, single non-retried dispatch, and bounded read-only reconciliation.
