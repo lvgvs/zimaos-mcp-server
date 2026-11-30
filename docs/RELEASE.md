@@ -5,15 +5,16 @@ apply only to the recorded source/image, not every later build. For user install
 configuration, follow the [README](../README.md#zimaos-installation); for contribution setup,
 follow [CONTRIBUTING.md](../CONTRIBUTING.md). Agent ownership/governance belongs in AGENTS.md.
 
-`v0.5.0` is the selected stable release line; package and lockfile versions are `0.5.0`.
-It adds optional external OAuth 2.1 Resource Server support (dual mode) with fail-closed
-scope intersection and principal-bound risky Compose approvals while keeping static
-`MCP_AUTH_TOKEN` first-class and the 21-tool surface and default-off permissions unchanged.
-Public notes are in [v0.5.0 notes](RELEASE-NOTES-v0.5.0.md).
+`v0.6.0` is the selected stable release line; package and lockfile versions are `0.6.0`.
+It adds 4 bounded read-only diagnostic tools — read-only network diagnostics
+(`get_network_interfaces`, `get_network_interface_settings`, `get_zerotier_status`) and
+per-app container resource usage (`get_app_resource_usage`) — expanding the MCP surface
+to **25 tools** (`17` read-only, `8` mutating) while keeping all five default-off mutation
+gates and dual-mode authentication unchanged. Public notes are in
+[v0.6.0 notes](RELEASE-NOTES-v0.6.0.md).
 Git/Release/registry records below remain authoritative for publication state; selecting this
 source does not itself publish it. `v0.1.0` remains the first stable release, dated 2026-10-09
-in the changelog; v0.1.0/v0.2.0/v0.3.0/v0.4.0/v0.4.1/v0.4.2 artifacts remain immutable
-historical releases.
+in the changelog; v0.1.0–v0.5.0 artifacts remain immutable historical releases.
 Publication state is authoritative in Git tags, GitHub Releases
 and GHCR version/alias readback. This document records the verified publication checkpoint below
 and the reusable release-process contract; later docs-only main commits do not change release identity.
@@ -27,7 +28,33 @@ Public v0.3.0 notes are in [release notes](RELEASE-NOTES-v0.3.0.md); retain the
 visibility, delete registry versions/tags or create a final Git tag/GitHub Release without the
 corresponding explicit maintainer approval.
 
-## Completed v0.5.0 publication checkpoint (2026-11-30)
+## Completed v0.6.0 publication checkpoint (2026-11-30)
+
+- Feature PRs [PR #64](https://github.com/lvgvs/zimaos-mcp-server/pull/64) (`7267f04`, Track 3A
+  read-only network diagnostics) and [PR #65](https://github.com/lvgvs/zimaos-mcp-server/pull/65)
+  (`98c3afb`, Track 3B per-app container resource usage) plus release preparation
+  [PR #66](https://github.com/lvgvs/zimaos-mcp-server/pull/66) were Squash merged at
+  `9442ba7463f83fd9262ae5733499d155fcf48bc6`, the immutable release source and tag target.
+  Annotated tag object: `f79b43c2812fb626494a49bd1cdd7114e77db245`.
+- [GitHub Release v0.6.0](https://github.com/lvgvs/zimaos-mcp-server/releases/tag/v0.6.0)
+  is published, non-draft and non-prerelease. Its body matches `docs/RELEASE-NOTES-v0.6.0.md`.
+- Promoted & live-verified artifact:
+  `ghcr.io/lvgvs/zimaos-mcp-server@sha256:b1e9fcfbc5332a77cecf896f1982a8f219ef5f76a5d9e76c02e9196f60df364d`.
+  `v0.6.0`, `stable`, and `latest` all match this exact digest (`release-image` run
+  `46473962301`, promoted without rebuilding; provenance/SBOM attestation retained).
+- Asset `zimaos-mcp-server-v0.6.0-compose.yaml` (4,287 bytes), SHA-256
+  `0e5bb3c68f040f85a85f7c3345a291b024170af4ce7453237f5c530865dd6d2b`. Anonymous downloaded
+  bytes match generated digest-pinned YAML; Compose validates and credential placeholders /
+  all five default-off permissions remain intact.
+- 1,200/1,200 mocked tests across 60 files, strict TypeScript/ESLint/Prettier/CodeQL, 0
+  `npm audit --omit=dev` vulnerabilities, and live ZimaOS v1.8.0 UAT (updating VM container
+  `compose-3312d0c25fc48cbe` to the exact `v0.6.0` digest; `/health` `0.6.0`, 25/25 tools,
+  F1/duplicate-auth/static-only PRM 404, live `get_network_interfaces`,
+  `get_network_interface_settings` on `eth0` [available] and `ztzk7rdexz` [unavailable],
+  `get_zerotier_status`, and `get_app_resource_usage`) passed.
+- Historical v0.1.0–v0.5.0 tags, Releases, assets and digests remain unchanged.
+
+## Historical completed v0.5.0 publication checkpoint (2026-11-30)
 
 - Feature PR [PR #61](https://github.com/lvgvs/zimaos-mcp-server/pull/61) (`40ed38f`)
   and release preparation [PR #62](https://github.com/lvgvs/zimaos-mcp-server/pull/62) were
