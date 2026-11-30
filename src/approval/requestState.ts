@@ -11,10 +11,10 @@
  * factory for the signed codec.
  *
  * Guarantees:
- * - The signing key is an ephemeral random 32-byte (256-bit) value generated
- *   once per factory call (i.e. once per process in normal use). It is never
- *   persisted, derived from credentials, or shared across factories; a token
- *   minted by one factory cannot be verified by another.
+ * - The signing key is an ephemeral random 32-byte (256-bit) value. The HTTP
+ *   server supplies one server-lifetime key to its per-request factories;
+ *   standalone factories generate their own. It is never persisted or derived
+ *   from credentials. Verification also requires the same method/principal.
  * - The TTL is the centralized 300 seconds shared with the challenge ledger
  *   (`DEFAULT_CHALLENGE_TTL_MS`), so codec expiry and ledger expiry stay in
  *   lockstep.
@@ -159,9 +159,11 @@ export function parsePendingInstallPayload(
 }
 
 export interface PendingInstallRequestStateCodecOptions {
+  /** Optional server-lifetime key for per-request principal-bound codecs. Never persisted. */
+  key?: Uint8Array;
   /**
-   * Opaque, nonsecret identifier of this deployment's single authenticated
-   * MCP principal. Injected explicitly by the wiring layer — never derived
+   * Opaque, nonsecret identifier of the currently authenticated MCP principal.
+   * Injected explicitly by the wiring layer — never derived
    * from clientInfo or request metadata. Bound into every token together
    * with `ctx.mcpReq.method`.
    */
@@ -171,8 +173,8 @@ export interface PendingInstallRequestStateCodecOptions {
 /**
  * Create a signed request-state codec for pending install approvals.
  *
- * - Generates one ephemeral random 32-byte signing key per call (per process
- *   in normal use); tokens are valid only until process restart or TTL.
+ * - Uses the supplied server-lifetime key or generates an ephemeral random
+ *   32-byte signing key; tokens are valid only until server restart or TTL.
  * - Binds `ctx.mcpReq.method` and the injected principal; because a bind
  *   callback is configured, both `mint` and `verify` require the handler's
  *   real `ServerContext`.
@@ -190,7 +192,7 @@ export function createPendingInstallRequestStateCodec(
   ) {
     throw new RangeError("principal must be a nonempty string of at most 256 characters");
   }
-  const key = randomBytes(SIGNING_KEY_BYTES);
+  const key = options.key ?? randomBytes(SIGNING_KEY_BYTES);
   return createRequestStateCodec<
     PendingInstallPayload | PendingEditPayload | PendingStoreInstallPayload
   >({

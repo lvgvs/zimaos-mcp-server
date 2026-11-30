@@ -26,6 +26,10 @@ for published images and exact installation assets.
 
 ## Capabilities
 
+- **Authenticate clients without a forced migration:** static `MCP_AUTH_TOKEN` remains the
+  default, first-class method. Optional external OAuth 2.1 Resource Server support (dual
+  mode, verified with Hermes Agent and OpenWebUI; ChatGPT unverified) adds per-token scopes
+  that can restrict, never expand, deployment permissions.
 - **Inspect installed applications:** list Compose apps and read normalized app details,
   containers/services, available health information and bounded recent app logs.
   Application reads also resolve localized names, report declared main-service relationships
@@ -83,19 +87,27 @@ docker run --rm \
 
 ## Configuration
 
-| Variable               | Required | Description                                                                        |
-| ---------------------- | -------- | ---------------------------------------------------------------------------------- |
-| `ZIMAOS_URL`           | yes      | Base URL of the ZimaOS web/API, e.g. `http://host.docker.internal`.                |
-| `ZIMAOS_USERNAME`      | yes      | ZimaOS account used for supported app/system APIs.                                 |
-| `ZIMAOS_PASSWORD`      | yes      | Password for that ZimaOS account.                                                  |
-| `MCP_AUTH_TOKEN`       | yes      | Bearer token for MCP clients; minimum 32 characters, no default.                   |
-| `ALLOW_APP_CONTROL`    | no       | Enable start/stop/restart; default `false`.                                        |
-| `ALLOW_APP_INSTALL`    | no       | Enable Compose and native App Store install; default `false`.                      |
-| `ALLOW_APP_UNINSTALL`  | no       | Enable exact-id uninstall; default `false`.                                        |
-| `ALLOW_APP_EDIT`       | no       | Enable existing-app Compose edits; default `false`.                                |
-| `ALLOW_SYSTEM_CONTROL` | no       | Enable disruptive device restart; default `false`, independent of app permissions. |
-| `PORT`                 | no       | Internal HTTP port; default `3000`.                                                |
-| `LOG_LEVEL`            | no       | `debug`, `info`, `warn`, or `error`; default `info`.                               |
+| Variable                            | Required  | Description                                                                                                       |
+| ----------------------------------- | --------- | ----------------------------------------------------------------------------------------------------------------- |
+| `ZIMAOS_URL`                        | yes       | Base URL of the ZimaOS web/API, e.g. `http://host.docker.internal`.                                               |
+| `ZIMAOS_USERNAME`                   | yes       | ZimaOS account used for supported app/system APIs.                                                                |
+| `ZIMAOS_PASSWORD`                   | yes       | Password for that ZimaOS account.                                                                                 |
+| `MCP_AUTH_TOKEN`                    | yes       | Bearer token for MCP clients; minimum 32 characters, no default.                                                  |
+| `OAUTH_ISSUER`                      | dual mode | Exact trusted HTTPS authorization-server issuer; omit all OAuth variables for static-only mode.                   |
+| `OAUTH_RESOURCE`                    | dual mode | Exact external HTTPS `/mcp` URL and token audience.                                                               |
+| `OAUTH_METADATA_URL`                | dual mode | Pinned RFC 8414 or OIDC discovery URL on the issuer origin.                                                       |
+| `OAUTH_JWKS_URI`                    | dual mode | Pinned signing-key URL on the issuer origin; must match metadata.                                                 |
+| `OAUTH_TOKEN_PROFILE`               | no        | `rfc9068` by default; `jwt-introspection` explicitly enables signed JWT plus authenticated RFC 7662 verification. |
+| `OAUTH_INTROSPECTION_URL`           | JWT mode  | Pinned same-issuer-origin HTTPS introspection endpoint; must match metadata.                                      |
+| `OAUTH_INTROSPECTION_CLIENT_ID`     | JWT mode  | Confidential resource-server client ID for HTTP Basic introspection authentication.                               |
+| `OAUTH_INTROSPECTION_CLIENT_SECRET` | JWT mode  | Private introspection client secret; never a ZimaOS or MCP client credential.                                     |
+| `ALLOW_APP_CONTROL`                 | no        | Enable start/stop/restart; default `false`.                                                                       |
+| `ALLOW_APP_INSTALL`                 | no        | Enable Compose and native App Store install; default `false`.                                                     |
+| `ALLOW_APP_UNINSTALL`               | no        | Enable exact-id uninstall; default `false`.                                                                       |
+| `ALLOW_APP_EDIT`                    | no        | Enable existing-app Compose edits; default `false`.                                                               |
+| `ALLOW_SYSTEM_CONTROL`              | no        | Enable disruptive device restart; default `false`, independent of app permissions.                                |
+| `PORT`                              | no        | Internal HTTP port; default `3000`.                                                                               |
+| `LOG_LEVEL`                         | no        | `debug`, `info`, `warn`, or `error`; default `info`.                                                              |
 
 See [`.env.example`](.env.example) for a complete example. Never commit real credentials
 or tokens.
@@ -140,6 +152,10 @@ mcp_servers:
 
 ## Tool reference
 
+OAuth requests additionally require `mcp:read`; mutations require their matching
+[OAuth scope](docs/AUTHENTICATION.md#permission-intersection) **and** the flag below.
+Static bearer requests retain the existing flag-based model without OAuth scopes.
+
 | Tool                                     | Mutation? | Notes                                                                                        |
 | ---------------------------------------- | --------- | -------------------------------------------------------------------------------------------- |
 | `list_apps`                              | no        | Lists installed Compose apps with localized names and optional reported main service.        |
@@ -164,8 +180,11 @@ mcp_servers:
 
 ## Permissions and security
 
-- **MCP authentication is mandatory.** Every MCP request must use
-  `Authorization: Bearer <token>` matching `MCP_AUTH_TOKEN`.
+- **MCP authentication is mandatory.** Every MCP request must carry a valid bearer
+  credential: the configured `MCP_AUTH_TOKEN`, or in dual mode a verified OAuth access token.
+- **OAuth scopes cannot enable disabled deployment capabilities.** Static bearer stays
+  first-class supported and does not require OAuth configuration or scopes. See
+  [authentication setup and client compatibility](docs/AUTHENTICATION.md).
 - **No default MCP secret ships with the project.** `MCP_AUTH_TOKEN` must be at least 32
   characters.
 - **ZimaOS credentials are never returned to MCP clients.**
@@ -180,6 +199,8 @@ mcp_servers:
 The server does not terminate TLS itself. Use it on a trusted LAN/VPN or behind a properly
 configured HTTPS reverse proxy; do not expose the plain HTTP port directly to the internet.
 Bearer authentication is not transport encryption.
+OAuth requires a trusted HTTPS resource URL and HTTPS provider, even for deployments that
+previously used private HTTP for static clients.
 
 ### Risky-operation approval
 
@@ -330,6 +351,7 @@ testing is separate and never depends on committed credentials.
 ## Documentation
 
 - [Releases](https://github.com/lvgvs/zimaos-mcp-server/releases) and [v0.4.2 notes](docs/RELEASE-NOTES-v0.4.2.md).
+- [Authentication and optional OAuth 2.1 setup](docs/AUTHENTICATION.md).
 - [Tool usage and safety semantics](docs/TOOL-USAGE.md).
 - [Contributing](CONTRIBUTING.md) — setup, checks and pull request guidance for contributors.
 - [Security policy](SECURITY.md) — vulnerability reporting and maintenance policy.

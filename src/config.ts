@@ -5,7 +5,18 @@
  * Docker Compose. No environment-specific ZimaOS address is hardcoded anywhere.
  */
 
+export interface OAuthConfig {
+  issuer: string;
+  resource: string;
+  metadataUrl: string;
+  jwksUri: string;
+  tokenProfile?: "rfc9068" | "jwt-introspection";
+  introspection?: { url: string; clientId: string; clientSecret: string };
+}
+
 export interface AppConfig {
+  /** Optional complete OAuth trust configuration; static auth remains available. */
+  oauth?: OAuthConfig;
   /** Base URL of the ZimaOS instance, e.g. http://192.0.2.28 (no trailing slash). */
   zimaosUrl: string;
   /** ZimaOS account used by the service to authenticate against supported APIs. */
@@ -116,6 +127,99 @@ function parseZimaosUrl(value: string | undefined): string {
   return url.origin;
 }
 
+/** Validate exact trust URLs without silently repairing an issuer identifier. */
+function oauthUrl(value: string | undefined, name: string): string {
+  const invalid = `Invalid ${name}: expected an exact HTTPS URL without credentials, query or fragment.`;
+  if (!value || value.length > 2048 || /[\\\s?#]/u.test(value)) {
+    throw new ConfigError(invalid);
+  }
+  try {
+    const url = new URL(value);
+    if (
+      url.protocol !== "https:" ||
+      url.username ||
+      url.password ||
+      (url.href !== value && url.origin !== value)
+    )
+      throw new Error();
+    return value;
+  } catch {
+    throw new ConfigError(invalid);
+  }
+}
+
+function parseOAuth(env: NodeJS.ProcessEnv): OAuthConfig | undefined {
+  const names = [
+    "OAUTH_ISSUER",
+    "OAUTH_RESOURCE",
+    "OAUTH_METADATA_URL",
+    "OAUTH_JWKS_URI",
+    "OAUTH_TOKEN_PROFILE",
+    "OAUTH_INTROSPECTION_URL",
+    "OAUTH_INTROSPECTION_CLIENT_ID",
+    "OAUTH_INTROSPECTION_CLIENT_SECRET",
+  ];
+  if (!names.some((name) => env[name] !== undefined)) return undefined;
+  const issuer = oauthUrl(env["OAUTH_ISSUER"], "OAUTH_ISSUER");
+  const resource = oauthUrl(env["OAUTH_RESOURCE"], "OAUTH_RESOURCE");
+  const metadataUrl = oauthUrl(env["OAUTH_METADATA_URL"], "OAUTH_METADATA_URL");
+  const jwksUri = oauthUrl(env["OAUTH_JWKS_URI"], "OAUTH_JWKS_URI");
+  if (new URL(resource).pathname !== "/mcp") {
+    throw new ConfigError("OAUTH_RESOURCE must identify the public HTTPS /mcp endpoint.");
+  }
+  if (
+    [metadataUrl, jwksUri].some((url) => new URL(url).origin !== new URL(issuer).origin)
+  ) {
+    throw new ConfigError(
+      "OAUTH_METADATA_URL and OAUTH_JWKS_URI must share OAUTH_ISSUER's origin.",
+    );
+  }
+  const tokenProfile = env["OAUTH_TOKEN_PROFILE"];
+  if (
+    tokenProfile !== undefined &&
+    !["rfc9068", "jwt-introspection"].includes(tokenProfile)
+  ) {
+    throw new ConfigError("OAUTH_TOKEN_PROFILE must be rfc9068 or jwt-introspection.");
+  }
+  let introspection: OAuthConfig["introspection"];
+  if (tokenProfile === "jwt-introspection") {
+    const url = oauthUrl(env["OAUTH_INTROSPECTION_URL"], "OAUTH_INTROSPECTION_URL");
+    if (new URL(url).origin !== new URL(issuer).origin) {
+      throw new ConfigError("OAUTH_INTROSPECTION_URL must share OAUTH_ISSUER's origin.");
+    }
+    const clientId = env["OAUTH_INTROSPECTION_CLIENT_ID"];
+    const clientSecret = env["OAUTH_INTROSPECTION_CLIENT_SECRET"];
+    for (const [name, value] of [
+      ["OAUTH_INTROSPECTION_CLIENT_ID", clientId],
+      ["OAUTH_INTROSPECTION_CLIENT_SECRET", clientSecret],
+    ]) {
+      if (
+        !value ||
+        value.length > 2048 ||
+        Array.from(value).some((c) => c.charCodeAt(0) <= 32 || c.charCodeAt(0) === 127)
+      ) {
+        throw new ConfigError(
+          `${name} must be a nonempty bounded credential without whitespace.`,
+        );
+      }
+      rejectPlaceholder(value, name!);
+    }
+    introspection = { url, clientId: clientId!, clientSecret: clientSecret! };
+  } else if (names.slice(5).some((name) => env[name] !== undefined)) {
+    throw new ConfigError(
+      "OAUTH_INTROSPECTION_* requires OAUTH_TOKEN_PROFILE=jwt-introspection.",
+    );
+  }
+  return {
+    issuer,
+    resource,
+    metadataUrl,
+    jwksUri,
+    ...(tokenProfile && { tokenProfile: tokenProfile as OAuthConfig["tokenProfile"] }),
+    ...(introspection && { introspection }),
+  };
+}
+
 /**
  * Load and validate configuration from an environment map (defaults to process.env).
  *
@@ -156,7 +260,9 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
     throw new ConfigError("MCP_AUTH_TOKEN must not contain whitespace.");
   }
 
+  const oauth = parseOAuth(env);
   return {
+    ...(oauth && { oauth }),
     zimaosUrl,
     zimaosUsername: username.trim(),
     zimaosPassword: password,

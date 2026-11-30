@@ -27,6 +27,10 @@ kurulum notlarını içerir. Yayımlanan imajlar ve tam kurulum dosyaları için
 
 ## Yetenekler
 
+- **Zorunlu geçiş olmadan istemci kimlik doğrulaması:** statik `MCP_AUTH_TOKEN` varsayılan
+  ve birincil yöntem olarak korunur. İsteğe bağlı haricî OAuth 2.1 Kaynak Sunucusu desteği
+  (çift mod; Hermes Agent ve OpenWebUI ile doğrulanmış, ChatGPT doğrulanmamış) dağıtım
+  izinlerini genişletemeyen, yalnızca daraltabilen token bazlı scope'lar ekler.
 - **Kurulu uygulamaları inceleme:** Compose uygulamalarını listeleme; normalize edilmiş
   uygulama ayrıntılarını, container/service bilgilerini, mevcut sağlık bilgilerini ve
   sınırlandırılmış son uygulama loglarını okuma.
@@ -86,19 +90,27 @@ docker run --rm \
 
 ## Yapılandırma
 
-| Değişken               | Zorunlu | Açıklama                                                                                                 |
-| ---------------------- | ------- | -------------------------------------------------------------------------------------------------------- |
-| `ZIMAOS_URL`           | evet    | ZimaOS web/API temel adresi, ör. `http://host.docker.internal`.                                          |
-| `ZIMAOS_USERNAME`      | evet    | Desteklenen uygulama/sistem API'leri için kullanılacak ZimaOS hesabı.                                    |
-| `ZIMAOS_PASSWORD`      | evet    | Bu ZimaOS hesabının parolası.                                                                            |
-| `MCP_AUTH_TOKEN`       | evet    | MCP istemcileri için Bearer token; en az 32 karakter, varsayılan yok.                                    |
-| `ALLOW_APP_CONTROL`    | hayır   | Start/stop/restart işlemlerini açar; varsayılan `false`.                                                 |
-| `ALLOW_APP_INSTALL`    | hayır   | Compose ve yerel App Store kurulumunu açar; varsayılan `false`.                                          |
-| `ALLOW_APP_UNINSTALL`  | hayır   | Exact-id kaldırmayı açar; varsayılan `false`.                                                            |
-| `ALLOW_APP_EDIT`       | hayır   | Mevcut uygulama Compose düzenlemesini açar; varsayılan `false`.                                          |
-| `ALLOW_SYSTEM_CONTROL` | hayır   | Bağlantıları kesen cihaz yeniden başlatmayı açar; varsayılan `false`, uygulama izinlerinden bağımsızdır. |
-| `PORT`                 | hayır   | Container iç HTTP portu; varsayılan `3000`.                                                              |
-| `LOG_LEVEL`            | hayır   | `debug`, `info`, `warn` veya `error`; varsayılan `info`.                                                 |
+| Değişken                            | Zorunlu  | Açıklama                                                                                                       |
+| ----------------------------------- | -------- | -------------------------------------------------------------------------------------------------------------- |
+| `ZIMAOS_URL`                        | evet     | ZimaOS web/API temel adresi, ör. `http://host.docker.internal`.                                                |
+| `ZIMAOS_USERNAME`                   | evet     | Desteklenen uygulama/sistem API'leri için kullanılacak ZimaOS hesabı.                                          |
+| `ZIMAOS_PASSWORD`                   | evet     | Bu ZimaOS hesabının parolası.                                                                                  |
+| `MCP_AUTH_TOKEN`                    | evet     | MCP istemcileri için Bearer token; en az 32 karakter, varsayılan yok.                                          |
+| `OAUTH_ISSUER`                      | çift mod | Tam güvenilen HTTPS yetkilendirme sunucusu issuer değeri; yalnız statik mod için tüm OAuth ayarlarını atlayın. |
+| `OAUTH_RESOURCE`                    | çift mod | Tam haricî HTTPS `/mcp` URL'si ve token audience değeri.                                                       |
+| `OAUTH_METADATA_URL`                | çift mod | Issuer origin'inde sabitlenmiş RFC 8414 veya OIDC discovery URL'si.                                            |
+| `OAUTH_JWKS_URI`                    | çift mod | Issuer origin'inde sabitlenmiş imza anahtarı URL'si; metadata ile eşleşmelidir.                                |
+| `OAUTH_TOKEN_PROFILE`               | hayır    | Varsayılan `rfc9068`; `jwt-introspection` imzalı JWT ile birlikte kimlik doğrulamalı RFC 7662 denetimini açar. |
+| `OAUTH_INTROSPECTION_URL`           | JWT modu | Issuer origin'inde sabitlenmiş HTTPS introspection endpoint'i; metadata ile eşleşmelidir.                      |
+| `OAUTH_INTROSPECTION_CLIENT_ID`     | JWT modu | HTTP Basic introspection kimlik doğrulaması için gizli kaynak sunucusu istemci kimliği.                        |
+| `OAUTH_INTROSPECTION_CLIENT_SECRET` | JWT modu | Özel introspection istemci sırrı; ZimaOS veya MCP istemci kimlik bilgisi değildir.                             |
+| `ALLOW_APP_CONTROL`                 | hayır    | Start/stop/restart işlemlerini açar; varsayılan `false`.                                                       |
+| `ALLOW_APP_INSTALL`                 | hayır    | Compose ve yerel App Store kurulumunu açar; varsayılan `false`.                                                |
+| `ALLOW_APP_UNINSTALL`               | hayır    | Exact-id kaldırmayı açar; varsayılan `false`.                                                                  |
+| `ALLOW_APP_EDIT`                    | hayır    | Mevcut uygulama Compose düzenlemesini açar; varsayılan `false`.                                                |
+| `ALLOW_SYSTEM_CONTROL`              | hayır    | Bağlantıları kesen cihaz yeniden başlatmayı açar; varsayılan `false`, uygulama izinlerinden bağımsızdır.       |
+| `PORT`                              | hayır    | Container iç HTTP portu; varsayılan `3000`.                                                                    |
+| `LOG_LEVEL`                         | hayır    | `debug`, `info`, `warn` veya `error`; varsayılan `info`.                                                       |
 
 Tam örnek için [`.env.example`](.env.example) dosyasına bakın. Gerçek kimlik bilgilerini
 veya tokenları commit etmeyin.
@@ -143,6 +155,10 @@ mcp_servers:
 
 ## Araç referansı
 
+OAuth istekleri ayrıca `mcp:read` gerektirir; değişiklikler eşleşen
+[OAuth scope'unu](docs/AUTHENTICATION.tr.md#izin-kesişimi) **ve** aşağıdaki izni birlikte
+gerektirir. Statik bearer istekleri OAuth scope'u olmadan mevcut bayrak modelini korur.
+
 | Araç                                     | Değişiklik yapar mı? | Not                                                                                                       |
 | ---------------------------------------- | -------------------- | --------------------------------------------------------------------------------------------------------- |
 | `list_apps`                              | hayır                | Kurulu Compose uygulamalarını yerelleştirilmiş adlar ve isteğe bağlı bildirilen ana service ile listeler. |
@@ -167,8 +183,11 @@ mcp_servers:
 
 ## İzinler ve güvenlik
 
-- **MCP kimlik doğrulaması zorunludur.** Her MCP isteği `MCP_AUTH_TOKEN` ile eşleşen
-  `Authorization: Bearer <token>` başlığını taşımalıdır.
+- **MCP kimlik doğrulaması zorunludur.** Her MCP isteği geçerli bir bearer kimlik bilgisi
+  taşımalıdır: yapılandırılan `MCP_AUTH_TOKEN` veya çift modda doğrulanmış bir OAuth access token.
+- **OAuth scope'ları kapalı deployment yeteneklerini açamaz.** Statik bearer birincil destekli
+  yöntem olarak kalır ve OAuth ayarı veya scope gerektirmez. Bkz.
+  [kimlik doğrulama kurulumu ve istemci uyumluluğu](docs/AUTHENTICATION.tr.md).
 - **Varsayılan MCP sırrı yoktur.** `MCP_AUTH_TOKEN` en az 32 karakter olmalıdır.
 - **ZimaOS kimlik bilgileri MCP istemcilerine döndürülmez.**
 - **Değişiklik izinleri bağımsızdır ve varsayılan olarak kapalıdır.**
@@ -182,6 +201,8 @@ mcp_servers:
 Sunucu TLS'i kendisi sonlandırmaz. Güvenilir bir LAN/VPN'de veya doğru yapılandırılmış bir
 HTTPS reverse proxy arkasında kullanın; düz HTTP portunu doğrudan internete açmayın.
 Bearer kimlik doğrulaması, taşıma katmanı şifrelemesi değildir.
+OAuth, daha önce statik istemciler için özel HTTP kullanmış deployment'larda bile güvenilen
+bir HTTPS kaynak URL'si ve HTTPS sağlayıcı gerektirir.
 
 ### Riskli işlem onayı
 
@@ -342,6 +363,7 @@ entegrasyon testleri ayrıdır ve commit edilmiş kimlik bilgilerine bağlı de�
 ## Belgeler
 
 - [Sürümler](https://github.com/lvgvs/zimaos-mcp-server/releases) ve [v0.4.2 notları](docs/RELEASE-NOTES-v0.4.2.md).
+- [Kimlik doğrulama ve isteğe bağlı OAuth 2.1 kurulumu](docs/AUTHENTICATION.tr.md).
 - [Araç kullanımı ve güvenlik semantiği](docs/TOOL-USAGE.tr.md).
 - [Katkıda bulunma](CONTRIBUTING.md) — katkıda bulunanlar için kurulum, kontroller ve pull request yönergeleri.
 - [Güvenlik politikası](SECURITY.md) — güvenlik açığı bildirimi ve bakım politikası.

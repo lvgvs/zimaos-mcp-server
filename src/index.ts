@@ -15,10 +15,12 @@ import { SystemService } from "./zimaos/systemService.js";
 import { PermissionLayer } from "./permissions.js";
 import type { ToolDeps } from "./mcp/tools.js";
 import { createHttpServer } from "./http/server.js";
+import { initializeOAuth } from "./auth/oauth.js";
 
 async function main(): Promise<void> {
   const config = loadConfig();
   setLogLevel(config.logLevel);
+  const oauth = config.oauth ? await initializeOAuth(config.oauth) : undefined;
 
   const client = new ZimaOsClient({
     baseUrl: config.zimaosUrl,
@@ -51,6 +53,7 @@ async function main(): Promise<void> {
   };
 
   const server = createHttpServer({
+    ...(oauth && { oauth }),
     config,
     deps,
     isReady: () => client.checkReadiness(),

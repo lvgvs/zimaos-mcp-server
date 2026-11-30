@@ -1,0 +1,12 @@
+# Optional OAuth 2.1 Resource Server overlay (dual mode alongside MCP_AUTH_TOKEN).
+# Configure an external OAuth 2.1 / OIDC authorization server and terminate HTTPS
+# at a restricted reverse proxy first. This file does not deploy an AS.
+# docker compose -f deploy/zimaos/docker-compose.yml -f deploy/zimaos/docker-compose.oauth.yml config
+# Keep MCP_AUTH_TOKEN and all existing permissions in the base file.
+services:
+  zimaos-mcp-server:
+    environment:
+      OAUTH_ISSUER: https://idp.example/tenant
+      OAUTH_RESOURCE: https://mcp.example/mcp
+      OAUTH_METADATA_URL: https://idp.example/tenant/.well-known/openid-configuration
+      OAUTH_JWKS_URI: https://idp.example/tenant/jwks
