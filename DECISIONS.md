@@ -1,8 +1,92 @@
 # Decisions
 
-Architectural decisions made during implementation and approved-scope research. Routine
-engineering choices are not recorded here; see `STATUS.md` for state and
-`docs/RESEARCH.md` for API findings.
+Architectural and product-boundary decisions made during implementation and research.
+Routine engineering choices are not recorded here; see `STATUS.md` for live state and
+`docs/RESEARCH.md` (plus `docs/research/`) for API findings.
+
+## Decision Index
+
+| Date       | Decision                                                                | Status     |
+| ---------- | ----------------------------------------------------------------------- | ---------- |
+| 2026-11-30 | Pragmatic reported-state read-only contract with explicit caveats       | Active     |
+| 2026-11-30 | Optional generic OAuth 2.1 RS (Option B) without ChatGPT/Authentik gate | Active     |
+| 2026-10-13 | Continue existing app reads with reported metadata and read degradation | Active     |
+| 2026-10-11 | Defer OS installation without a verified safety contract                | Active     |
+| 2026-10-11 | Device restart uses a separate one-shot boundary                        | Active     |
+| 2026-10-11 | Phase 8B does not expose unverified logs or generic notifications       | Active     |
+| 2026-10-11 | Phase 8A returns bounded evidence, not inferred health/eligibility      | Active     |
+| 2026-10-11 | Discovery projects bounded catalog metadata, not installed config       | Active     |
+| 2026-10-10 | Await native association evidence without exposing installed secrets    | Active     |
+| 2026-10-10 | Native-store resolution stays inside registered v2 catalog APIs         | Active     |
+| 2026-10-09 | Do not substitute forced catalog refresh for verified app update        | Active     |
+| 2026-10-07 | Active readiness and origin-only configuration                          | Active     |
+| 2026-10-07 | First-published commit artifacts; digest-based release promotion        | Active     |
+| 2026-10-01 | One canonical sanitized repository; private history is preservation     | Active     |
+| 2026-10-01 | Phase 3 first-release cutoff; Phase 4 release hardening                 | Historical |
+| 2026-10-01 | Existing-app edits use interpolated read fingerprints and reservations  | Active     |
+| 2026-10-01 | Phase 3 existing-app Compose configuration and repair                   | Active     |
+| 2026-09-30 | Modern risky approval is process-local and single-use                   | Active     |
+| 2026-09-27 | Named install conflicts fail closed; POST is not idempotent             | Active     |
+| 2026-09-27 | Separate default-off provisioning permissions                           | Active     |
+| 2026-09-27 | Approval security invariants and native continuation                    | Active     |
+| 2026-09-27 | Migrate Phase 2 to stable MCP SDK v2 / modern HTTP                      | Active     |
+| 2026-09-27 | Phase 2 parser and exact-content preservation                           | Active     |
+| 2026-09-26 | Dockerfile: no external BuildKit frontend                               | Active     |
+| 2026-09-26 | Separate strict test type-check config (`tsconfig.test.json`)           | Active     |
+| 2026-09-26 | Test architecture: fake-fetch + InMemoryTransport + HTTP round trip     | Active     |
+| 2026-09-26 | `probeComposeAppHealth` uses raw authenticated request                  | Active     |
+| 2026-09-26 | App control disabled by default; read/control separation                | Active     |
+| 2026-09-26 | Fail-fast auth at startup                                               | Active     |
+| 2026-09-26 | `/health` readiness contract                                            | Superseded |
+| 2026-09-26 | MCP transport: Streamable HTTP over a single authenticated endpoint     | Active     |
+
+## 2026-11-30 — Adopt pragmatic reported-state read-only contract with explicit caveats
+
+**Decision:** Useful, safe read-only data returned by supported ZimaOS APIs (such as
+reported network interfaces, interface settings, ZeroTier service status, or per-app
+resource usage) may be exposed as bounded read-only MCP tools even when ZimaOS does not
+prove lower-level OS/kernel ground truth (such as effective Linux routing tables or
+external reachability), provided:
+
+1. the security boundary remains fully intact (supported API only, bounded payloads, no
+   credential reflection);
+2. partial or per-item upstream errors degrade explicitly (e.g., `unavailable` status or
+   omitted fields rather than failing the whole read or inventing healthy defaults);
+3. tool descriptions and documentation clearly state that the data represents reported
+   ZimaOS configuration/telemetry rather than proven host-level ground truth.
+
+**Reason:** Existing delivered tools (`get_system_resources`, `get_app_health`, v0.4.1
+`mainService`) already follow a bounded reported-data model with explicit caveats.
+Rejecting useful read-only network diagnostics solely because ZimaOS does not expose
+effective kernel routing created an inconsistent standard and discarded practical homelab
+value. Mutations, security containment (such as Files symlink escape), and one-shot write
+safety remain strictly fail-closed.
+
+**Rejected alternative:** Retain an absolute proof standard for read-only telemetry that
+blocks all non-exhaustive ZimaOS status endpoints regardless of practical user value.
+
+## 2026-11-30 — Proceed with optional generic OAuth 2.1 RS (Option B) without ChatGPT/Authentik gating
+
+**Decision:** Keep static Bearer token authentication (`MCP_AUTH_TOKEN`) as the default,
+first-class authentication method (confirmed first-class and non-deprecated in Hermes
+Agent and optional in MCP `2026-07-28`), and port the already-implemented optional external
+OAuth 2.1 Resource Server (`feat/dual-auth-local`, commit `4b1bad1`) onto `main` in Track 2
+(`v0.5.0`) without requiring ChatGPT or self-hosted Authentik certification.
+
+**Reason:** The server-side OAuth Resource Server implementation is complete, tested
+(1,043 passing tests on the local candidate), and live-verified with both Hermes Agent and
+OpenWebUI (including automatic token refresh). Blocking publication indefinitely on
+ChatGPT/Authentik redirect-URI troubleshooting—when Codex/ChatGPT is no longer a primary
+client—stranded completed work and delayed shipping security fixes.
+
+**Scope boundary:** Drop temporary Pinggy/Authentik UAT helpers (`2b827ea`) from product
+delivery, label OAuth as optional generic OAuth 2.1 RS (Hermes & OpenWebUI verified;
+ChatGPT unverified), and keep all OAuth security invariants intact (no built-in AS,
+RFC 9068 `at+jwt` default, opt-in `jwt-introspection`, scope × `ALLOW_*` intersection,
+and principal-bound approvals).
+
+**Rejected alternatives:** (a) Discard the completed OAuth implementation entirely; or
+(b) continue blocking on ChatGPT + self-hosted Authentik redirect-URI debugging.
 
 ## 2026-10-13 — Continue existing app reads with reported metadata and explicit read degradation
 
