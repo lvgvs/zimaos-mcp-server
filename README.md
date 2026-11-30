@@ -121,6 +121,23 @@ Configure your MCP client to send:
 Authorization: Bearer <MCP_AUTH_TOKEN>
 ```
 
+### Hermes Agent
+
+When connecting [Hermes Agent](https://hermes-agent.nousresearch.com/docs) over Streamable
+HTTP, set `protocol: stateless` so Hermes negotiates modern MCP `2026-07-28` rather than
+falling back to legacy `initialize` first. Without `protocol: stateless`, Hermes defaults
+to `protocol: auto` (legacy-first), so risky Compose install/edit approvals
+(`input_required` form elicitation) fail closed:
+
+```yaml
+mcp_servers:
+  zimaos:
+    url: "http://<zima-host>:3900/mcp"
+    protocol: stateless
+    headers:
+      Authorization: "Bearer ${ZIMAOS_MCP_TOKEN}"
+```
+
 ## Tool reference
 
 | Tool                                     | Mutation? | Notes                                                                                        |

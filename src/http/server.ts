@@ -118,7 +118,13 @@ export function createHttpServer(options: HttpServerOptions): http.Server {
     req: http.IncomingMessage,
     res: http.ServerResponse,
   ): Promise<void> {
-    const url = new URL(req.url ?? "/", "http://localhost");
+    let url: URL;
+    try {
+      url = new URL(req.url ?? "/", "http://localhost");
+    } catch {
+      sendJson(res, 400, { error: "invalid_request" });
+      return;
+    }
     const path = url.pathname.replace(/\/+$/, "") || "/";
 
     // ------------------------------------------------------- health probe --
@@ -145,7 +151,14 @@ export function createHttpServer(options: HttpServerOptions): http.Server {
     }
 
     // Auth before MCP: unauthenticated requests never reach the handler.
-    if (!bearerMatches(req.headers["authorization"], config.mcpAuthToken)) {
+    const duplicateAuthorization =
+      req.rawHeaders.filter(
+        (value, index) => index % 2 === 0 && value.toLowerCase() === "authorization",
+      ).length > 1;
+    if (
+      duplicateAuthorization ||
+      !bearerMatches(req.headers["authorization"], config.mcpAuthToken)
+    ) {
       logger.warn("rejected_unauthenticated_mcp_request", { method: req.method });
       res.setHeader("www-authenticate", 'Bearer realm="zimaos-mcp-server"');
       sendJson(res, 401, { error: "unauthorized" });

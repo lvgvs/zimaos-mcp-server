@@ -268,6 +268,67 @@ describe("HTTP transport (mocked services)", () => {
     expect(res.status).toBe(404);
   });
 
+  it("rejects malformed absolute request targets with 400 without crashing or reflecting input", async () => {
+    const response = await new Promise<{ status: number | undefined; body: string }>(
+      (resolve, reject) => {
+        const request = http.request(
+          running.baseUrl,
+          { path: "http://[request-target-canary", method: "GET" },
+          (res) => {
+            let body = "";
+            res.setEncoding("utf8");
+            res.on("data", (chunk) => {
+              body += chunk;
+            });
+            res.on("end", () => resolve({ status: res.statusCode, body }));
+          },
+        );
+        request.setTimeout(1000, () =>
+          request.destroy(new Error("No rejection response")),
+        );
+        request.on("error", reject);
+        request.end();
+      },
+    );
+    expect(response.status).toBe(400);
+    expect(response.body).toBe('{"error":"invalid_request"}');
+    expect(response.body).not.toContain("request-target-canary");
+    expect((await fetch(`${running.baseUrl}/health`)).status).toBe(200);
+  });
+
+  it("rejects duplicate Authorization headers fail-closed even when Node keeps the first valid token", async () => {
+    const result = await new Promise<{
+      status: number | undefined;
+      wwwAuthenticate: string | undefined;
+    }>((resolve, reject) => {
+      const req = http.request(
+        `${running.baseUrl}/mcp`,
+        {
+          method: "POST",
+          headers: [
+            "Host",
+            new URL(running.baseUrl).host,
+            "Authorization",
+            `Bearer ${MCP_TOKEN}`,
+            "Authorization",
+            "Bearer invalid",
+          ],
+        },
+        (res) => {
+          res.resume();
+          resolve({
+            status: res.statusCode,
+            wwwAuthenticate: res.headers["www-authenticate"],
+          });
+        },
+      );
+      req.on("error", reject);
+      req.end();
+    });
+    expect(result.status).toBe(401);
+    expect(result.wwwAuthenticate).toBe('Bearer realm="zimaos-mcp-server"');
+  });
+
   it("does not log secret-bearing unexpected transport errors", async () => {
     const logged = vi.spyOn(logger, "error").mockImplementation(() => undefined);
     try {

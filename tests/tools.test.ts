@@ -228,6 +228,99 @@ describe("MCP tools (mocked services)", () => {
     }
   });
 
+  it("advertises explicit MCP annotations for all 21 tools", async () => {
+    const readOnly = {
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: true,
+    };
+    const expected: Record<
+      string,
+      {
+        readOnlyHint: boolean;
+        destructiveHint: boolean;
+        idempotentHint: boolean;
+        openWorldHint: boolean;
+      }
+    > = {
+      list_apps: readOnly,
+      get_app: readOnly,
+      get_app_health: readOnly,
+      get_app_logs: readOnly,
+      list_app_containers: readOnly,
+      get_system_info: readOnly,
+      get_system_resources: readOnly,
+      get_os_update_status: readOnly,
+      search_app_store: readOnly,
+      get_app_store_details: readOnly,
+      validate_app_compose: readOnly,
+      get_app_compose: readOnly,
+      validate_app_compose_change: readOnly,
+      start_app: {
+        readOnlyHint: false,
+        destructiveHint: false,
+        idempotentHint: true,
+        openWorldHint: true,
+      },
+      stop_app: {
+        readOnlyHint: false,
+        destructiveHint: false,
+        idempotentHint: true,
+        openWorldHint: true,
+      },
+      restart_app: {
+        readOnlyHint: false,
+        destructiveHint: false,
+        idempotentHint: false,
+        openWorldHint: true,
+      },
+      install_app_from_compose: {
+        readOnlyHint: false,
+        destructiveHint: false,
+        idempotentHint: false,
+        openWorldHint: true,
+      },
+      install_app_from_store: {
+        readOnlyHint: false,
+        destructiveHint: false,
+        idempotentHint: false,
+        openWorldHint: true,
+      },
+      edit_app_compose: {
+        readOnlyHint: false,
+        destructiveHint: true,
+        idempotentHint: false,
+        openWorldHint: true,
+      },
+      uninstall_app: {
+        readOnlyHint: false,
+        destructiveHint: true,
+        idempotentHint: false,
+        openWorldHint: true,
+      },
+      restart_device: {
+        readOnlyHint: false,
+        destructiveHint: true,
+        idempotentHint: false,
+        openWorldHint: true,
+      },
+    };
+
+    const { client, serverTransport } = await connect(makeDeps());
+    try {
+      const { tools } = await client.listTools();
+      expect(tools).toHaveLength(21);
+      for (const tool of tools) {
+        expect(tool.annotations, `missing annotations for ${tool.name}`).toEqual(
+          expected[tool.name],
+        );
+      }
+    } finally {
+      await serverTransport.close();
+    }
+  });
+
   it("read tools work without app control enabled", async () => {
     const { client, serverTransport } = await connect(makeDeps());
     try {
