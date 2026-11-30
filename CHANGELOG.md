@@ -6,6 +6,32 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-11-30
+
+### Added
+
+- Optional external OAuth 2.1 Resource Server (dual mode): keep static `MCP_AUTH_TOKEN`
+  first-class while optionally accepting JWT access tokens verified via external HTTPS JWKS
+  (`OAUTH_ISSUER`, `OAUTH_RESOURCE_URL`, `OAUTH_JWKS_URI`, `OAUTH_AUDIENCE`,
+  `OAUTH_CLOCK_SKEW_SECONDS`) with Protected Resource Metadata at
+  `GET /.well-known/oauth-protected-resource/mcp`.
+- Per-token OAuth scope intersection (`mcp:read`, `mcp:apps:control`, `mcp:apps:edit`,
+  `mcp:apps:install`, `mcp:apps:uninstall`, `mcp:system:control`) that can only restrict,
+  never expand, the deployment's `ALLOW_*` permission flags.
+- Principal-bound risky Compose approval state (`requestState`) so OAuth approval
+  continuations are bound to the authenticated subject/principal.
+- Bilingual OAuth 2.1 setup and security guide (`docs/AUTHENTICATION.md` and
+  `docs/AUTHENTICATION.tr.md`), optional `deploy/zimaos/docker-compose.oauth.yml` override,
+  and `.env.example` dual-mode variables.
+
+### Security
+
+- Static-only mode remains the default when all `OAUTH_*` variables are omitted; in
+  static-only mode `GET /.well-known/oauth-protected-resource/mcp` returns HTTP `404` and
+  no OAuth verification or discovery surface is exposed.
+- Partial `OAUTH_*` configuration, non-HTTPS issuer/resource URLs, or invalid JWKS settings
+  fail closed at startup.
+
 ## [0.4.2] - 2026-11-30
 
 ### Security
