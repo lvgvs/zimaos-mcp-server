@@ -171,6 +171,72 @@ export function createMcpServer(deps: ToolDeps): McpServer {
   );
 
   server.registerTool(
+    "get_network_interfaces",
+    {
+      title: "Read reported network interfaces",
+      description:
+        "Return reported ZimaOS network interfaces and hardware/display slots (bounded to 128 entries). Reported ZimaOS configuration/slot state only, not exhaustive OS addresses or measured link throughput. Read-only; no network changes.",
+      annotations: {
+        readOnlyHint: true,
+        destructiveHint: false,
+        idempotentHint: true,
+        openWorldHint: true,
+      },
+      inputSchema: z.strictObject({}),
+    },
+    guard(async () =>
+      textResult(JSON.stringify(await deps.system.getNetworkInterfaces())),
+    ),
+  );
+
+  server.registerTool(
+    "get_network_interface_settings",
+    {
+      title: "Read reported network interface settings",
+      description:
+        "Return reported ZimaOS IPv4/IPv6 configuration for one named network interface. Degrades explicitly to status:'unavailable' when ZimaOS cannot return settings for an interface (such as virtual/remote interfaces). Reported ZimaOS configuration only, not proven kernel routing or external reachability. Read-only; no network changes.",
+      annotations: {
+        readOnlyHint: true,
+        destructiveHint: false,
+        idempotentHint: true,
+        openWorldHint: true,
+      },
+      inputSchema: z.strictObject({
+        interface_name: z
+          .string()
+          .min(1)
+          .max(64)
+          .regex(/^[A-Za-z0-9._:-]+$/)
+          .describe("Named ZimaOS network interface identifier (for example, eth0)."),
+      }),
+    },
+    guard(async (args) =>
+      textResult(
+        JSON.stringify(
+          await deps.system.getNetworkInterfaceSettings(String(args["interface_name"])),
+        ),
+      ),
+    ),
+  );
+
+  server.registerTool(
+    "get_zerotier_status",
+    {
+      title: "Read reported ZeroTier service status",
+      description:
+        "Return reported ZimaOS ZeroTier service state (online, offline, unknown or unavailable) and optional network metadata. Narrow ZeroTier-reported service state only, not proof of peer reachability or Internet health. Read-only; no network changes.",
+      annotations: {
+        readOnlyHint: true,
+        destructiveHint: false,
+        idempotentHint: true,
+        openWorldHint: true,
+      },
+      inputSchema: z.strictObject({}),
+    },
+    guard(async () => textResult(JSON.stringify(await deps.system.getZeroTierStatus()))),
+  );
+
+  server.registerTool(
     "search_app_store",
     {
       title: "Search trusted App Store catalogs",

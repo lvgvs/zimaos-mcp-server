@@ -66,7 +66,7 @@ describe("existing application tools on the actual MCP wire", () => {
     const h = await harness();
     try {
       const { tools } = await h.client.listTools();
-      expect(tools).toHaveLength(21);
+      expect(tools).toHaveLength(24);
       for (const name of touched) {
         const tool = tools.find((t) => t.name === name)!;
         expect(tool.annotations).toEqual({

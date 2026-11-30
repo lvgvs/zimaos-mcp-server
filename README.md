@@ -19,9 +19,10 @@ The server is the only component that holds ZimaOS credentials. It does not expo
 arbitrary shell execution, the Docker socket, privileged container access, or direct
 ZimaOS internal-file/database manipulation.
 
-**Version: 0.5.0.** This source includes all 21 tools below with optional external OAuth 2.1
-Resource Server (dual mode), complete MCP tool annotations, hardened HTTP boundary handling
-and Hermes Agent setup guidance. Use the [GitHub Release records](https://github.com/lvgvs/zimaos-mcp-server/releases)
+**Version: 0.5.0.** This source includes all 24 tools below (16 read-only, 8 mutating) with
+optional external OAuth 2.1 Resource Server (dual mode), read-only network diagnostics,
+complete MCP tool annotations, hardened HTTP boundary handling and Hermes Agent setup
+guidance. Use the [GitHub Release records](https://github.com/lvgvs/zimaos-mcp-server/releases)
 for published images and exact installation assets.
 
 ## Capabilities
@@ -42,8 +43,10 @@ for published images and exact installation assets.
 - **Manage installed applications:** start, stop and restart apps; edit existing application
   Compose under its safety, stale-state and risk controls; and uninstall apps with the
   existing configuration-retention request and documented retention limitations.
-- **Read system diagnostics:** inspect ZimaOS system information, sampled CPU/memory and
-  system-filesystem resources, and supported OS-update notices and installer status.
+- **Read system and network diagnostics:** inspect ZimaOS system information, sampled
+  CPU/memory and system-filesystem resources, supported OS-update notices and installer
+  status, and reported ZimaOS network interfaces, per-interface IPv4/IPv6 settings and
+  ZeroTier service status (read-only).
 - **Restart the device:** request a ZimaOS restart through its supported API, under a
   separate default-off permission. This interrupts applications and connections.
 - **Choose mutation permissions independently:** all mutation capabilities are behind
@@ -156,27 +159,30 @@ OAuth requests additionally require `mcp:read`; mutations require their matching
 [OAuth scope](docs/AUTHENTICATION.md#permission-intersection) **and** the flag below.
 Static bearer requests retain the existing flag-based model without OAuth scopes.
 
-| Tool                                     | Mutation? | Notes                                                                                        |
-| ---------------------------------------- | --------- | -------------------------------------------------------------------------------------------- |
-| `list_apps`                              | no        | Lists installed Compose apps with localized names and optional reported main service.        |
-| `get_app`                                | no        | Normalized details for one app, including the same reported metadata as the list.            |
-| `search_app_store`                       | no        | Bounded search of enabled registered v2 HTTP Compose catalogs.                               |
-| `get_app_store_details`                  | no        | Public metadata for one exact trusted repository/app pair.                                   |
-| `get_app_health`                         | no        | Available app/container health and explicit container-read status.                           |
-| `get_app_logs`                           | no        | Bounded recent logs; default 100 lines, max 500.                                             |
-| `list_app_containers`                    | no        | App containers/services and ports with optional reported main-service flags.                 |
-| `get_system_info`                        | no        | Small normalized ZimaOS system summary.                                                      |
-| `get_system_resources`                   | no        | Available sampled CPU/memory/system-filesystem metrics; no network or health verdict.        |
-| `get_os_update_status`                   | no        | OS release versions, notice classification, installer state and beta subscription.           |
-| `restart_device`                         | yes       | Requires `ALLOW_SYSTEM_CONTROL=true`; one restart request, acknowledgment is not completion. |
-| `validate_app_compose`                   | no        | Local risk analysis + official ZimaOS dry run.                                               |
-| `get_app_compose`                        | no        | Reads interpolated Compose + SHA-256 fingerprint. Treat output as sensitive.                 |
-| `validate_app_compose_change`            | no        | Validates a proposed change, including risk delta and stale-base checks.                     |
-| `start_app` / `stop_app` / `restart_app` | yes       | Requires `ALLOW_APP_CONTROL=true`.                                                           |
-| `install_app_from_compose`               | yes       | Requires `ALLOW_APP_INSTALL=true`; risky changes require approval.                           |
-| `install_app_from_store`                 | yes       | Same install permission; registered catalog identities only, controlled one-shot install.    |
-| `uninstall_app`                          | yes       | Requires `ALLOW_APP_UNINSTALL=true`; sends `delete_config_folder=false`.                     |
-| `edit_app_compose`                       | yes       | Requires `ALLOW_APP_EDIT=true`; uses optimistic base-fingerprint checks.                     |
+| Tool                                     | Mutation? | Notes                                                                                           |
+| ---------------------------------------- | --------- | ----------------------------------------------------------------------------------------------- |
+| `list_apps`                              | no        | Lists installed Compose apps with localized names and optional reported main service.           |
+| `get_app`                                | no        | Normalized details for one app, including the same reported metadata as the list.               |
+| `search_app_store`                       | no        | Bounded search of enabled registered v2 HTTP Compose catalogs.                                  |
+| `get_app_store_details`                  | no        | Public metadata for one exact trusted repository/app pair.                                      |
+| `get_app_health`                         | no        | Available app/container health and explicit container-read status.                              |
+| `get_app_logs`                           | no        | Bounded recent logs; default 100 lines, max 500.                                                |
+| `list_app_containers`                    | no        | App containers/services and ports with optional reported main-service flags.                    |
+| `get_system_info`                        | no        | Small normalized ZimaOS system summary.                                                         |
+| `get_system_resources`                   | no        | Available sampled CPU/memory/system-filesystem metrics; no network or health verdict.           |
+| `get_network_interfaces`                 | no        | Reported ZimaOS network interfaces/slots (max 128); reported config, not measured throughput.   |
+| `get_network_interface_settings`         | no        | Reported IPv4/IPv6 config for one named interface; degrades to `unavailable` when unsupported.  |
+| `get_zerotier_status`                    | no        | Reported ZeroTier service state (`online`/`offline`/`unknown`/`unavailable`); not reachability. |
+| `get_os_update_status`                   | no        | OS release versions, notice classification, installer state and beta subscription.              |
+| `restart_device`                         | yes       | Requires `ALLOW_SYSTEM_CONTROL=true`; one restart request, acknowledgment is not completion.    |
+| `validate_app_compose`                   | no        | Local risk analysis + official ZimaOS dry run.                                                  |
+| `get_app_compose`                        | no        | Reads interpolated Compose + SHA-256 fingerprint. Treat output as sensitive.                    |
+| `validate_app_compose_change`            | no        | Validates a proposed change, including risk delta and stale-base checks.                        |
+| `start_app` / `stop_app` / `restart_app` | yes       | Requires `ALLOW_APP_CONTROL=true`.                                                              |
+| `install_app_from_compose`               | yes       | Requires `ALLOW_APP_INSTALL=true`; risky changes require approval.                              |
+| `install_app_from_store`                 | yes       | Same install permission; registered catalog identities only, controlled one-shot install.       |
+| `uninstall_app`                          | yes       | Requires `ALLOW_APP_UNINSTALL=true`; sends `delete_config_folder=false`.                        |
+| `edit_app_compose`                       | yes       | Requires `ALLOW_APP_EDIT=true`; uses optimistic base-fingerprint checks.                        |
 
 ## Permissions and security
 
