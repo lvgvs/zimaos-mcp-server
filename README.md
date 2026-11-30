@@ -323,12 +323,10 @@ testing is separate and never depends on committed credentials.
 These records describe development history and maintainer/agent processes, not additional
 installation requirements or user capabilities.
 
-- [`PROJECT.md`](PROJECT.md) — approved product scope and phase boundaries.
-- [`STATUS.md`](STATUS.md) — current implementation/release status and historical
-  checkpoints.
-- [`DECISIONS.md`](DECISIONS.md) — architectural decisions.
-- [`docs/RESEARCH.md`](docs/RESEARCH.md) — verified API/protocol research and
-  implementation implications.
+- [`PROJECT.md`](PROJECT.md) — living product specification and prioritized roadmap.
+- [`STATUS.md`](STATUS.md) — current live repository/release snapshot (historical logs live in `docs/archive/`).
+- [`DECISIONS.md`](DECISIONS.md) — architectural and product-boundary decisions.
+- [`docs/RESEARCH.md`](docs/RESEARCH.md) — topic-indexed API/protocol research (`docs/research/`).
 - [`AGENTS.md`](AGENTS.md) — repository operating rules for implementation agents.
 
 ## License

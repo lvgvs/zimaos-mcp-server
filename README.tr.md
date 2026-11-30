@@ -335,12 +335,11 @@ entegrasyon testleri ayrıdır ve commit edilmiş kimlik bilgilerine bağlı de�
 Bu kayıtlar geliştirme geçmişini ve bakımcı/ajan süreçlerini açıklar; ek kurulum gereksinimleri
 veya kullanıcı yetenekleri tanımlamaz.
 
-- [`PROJECT.md`](PROJECT.md) — onaylı ürün kapsamı ve faz sınırları.
-- [`STATUS.md`](STATUS.md) — güncel geliştirme/sürüm durumu ve tarihsel checkpoint'ler.
-- [`DECISIONS.md`](DECISIONS.md) — mimari kararlar.
-- [`docs/RESEARCH.md`](docs/RESEARCH.md) — doğrulanmış API/protokol araştırmaları ve
-  uygulama sonuçları.
-- [`AGENTS.md`](AGENTS.md) — implementation agent'ları için repo çalışma kuralları.
+- [`PROJECT.md`](PROJECT.md) — güncel ürün spesifikasyonu ve önceliklendirilmiş yol haritası.
+- [`STATUS.md`](STATUS.md) — güncel repo/sürüm anlık özeti (tarihsel kayıtlar `docs/archive/` altındadır).
+- [`DECISIONS.md`](DECISIONS.md) — mimari ve ürün sınırı kararları.
+- [`docs/RESEARCH.md`](docs/RESEARCH.md) — konu bazlı API/protokol araştırma indeksi (`docs/research/`).
+- [`AGENTS.md`](AGENTS.md) — uygulama ajanları için repo çalışma kuralları.
 
 ## Lisans
 
