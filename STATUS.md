@@ -6,30 +6,30 @@
 
 - **Updated:** 2026-11-30
 - **Repository:** `https://github.com/lvgvs/zimaos-mcp-server` (public, Apache-2.0)
-- **Active Release:** `v0.4.1` (21 MCP tools, static Bearer authentication)
-- **Current Milestone:** **Track 1 (`v0.4.2` candidate) merged & live-verified on ZimaOS v1.8.0** — awaiting explicit user approval before cutting `v0.4.2` release / promoting `stable` & `latest`.
+- **Active Release:** **`v0.4.2`** (21 MCP tools, static Bearer authentication, 0 CVEs)
+- **Current Milestone:** **Track 1 (`v0.4.2`) published, promoted & live-verified on ZimaOS v1.8.0** — ready to start **Track 2 (`v0.5.0`)**.
 
 ## Git & Branch State
 
 | Ref / Branch             | Status                                                             | Notes                                                                                                                                     |
 | ------------------------ | ------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| `main` / `origin/main`   | Synced at `bb3949f` (PR #54, Track 1 security & Hermes readiness)  | Protected-main Squash-merge workflow active; all required CI + CodeQL + GHCR checks passed                                                |
+| `main` / `origin/main`   | Released `v0.4.2` at `6abc538` (PR #54 + PR #59)                   | Annotated tag `v0.4.2` (`6857383`); protected-main Squash-merge workflow active                                                           |
 | `feat/dual-auth-local`   | **Preserved local-only** (`2b827ea`, 2 commits ahead of `129727a`) | Contains `4b1bad1` (OAuth 2.1 RS + 153 tests) and `2b827ea` (Authentik pause scraps). **Do not delete** until Track 2 harvests `4b1bad1`. |
 | `fix/linear-bearer-auth` | Deleted (local & `origin`, 2026-11-30)                             | Obsolete branch cleaned up in Track 1.                                                                                                    |
 
 ## GHCR & Release Artifact Status
 
-- `v0.4.1`, `stable`, `latest` → `sha256:5bea2600d97622beccd2181e3cace139e5bf4d1f6b25a921a2358355314654d7` (unchanged)
-- `edge` / `sha-bb3949fbbb2e2183149c7a2468ebcb7511228f23` → `sha256:1748d467ae3f0aa64f584d4749fb033cec1bf374da508d3194147ba57bc47bc7` (Track 1 `main` CI artifact, live UAT passed on ZimaOS v1.8.0)
+- `v0.4.2`, `stable`, `latest` → `sha256:a680ad8dd6db309a92a5702a41d050c86815490fd40899d88882c062460d1dd7` (verified `release-image` run `46461788677`, GitHub Release `v0.4.2` + Compose asset SHA-256 `68ea9f15...`)
+- `edge` → advances automatically from trusted `main` CI (`sha-<FULL_MAIN_SHA>`)
 
 ## Live Disposable ZimaOS VM State (Observed 2026-11-30)
 
 - **Host OS:** **ZimaOS v1.8.0** (`Generic-x86_64`, `amd64`; upstream stable `1.8.0`,
   `1.8.1-beta1` released 2026-11-23)
-- **Deployed MCP container (`compose-3312d0c25fc48cbe`, port `3900`):** Updated from
-  v0.4.0 to exact Track 1 artifact
-  `ghcr.io/lvgvs/zimaos-mcp-server@sha256:1748d467ae3f0aa64f584d4749fb033cec1bf374da508d3194147ba57bc47bc7`;
-  running & healthy (`/health` HTTP 200, `ready: true`, `version: "0.4.1"`).
+- **Deployed MCP container (`compose-3312d0c25fc48cbe`, port `3900`):** Updated to exact
+  published **`v0.4.2`** release digest
+  `ghcr.io/lvgvs/zimaos-mcp-server@sha256:a680ad8dd6db309a92a5702a41d050c86815490fd40899d88882c062460d1dd7`;
+  running & healthy (`/health` HTTP 200, `ready: true`, `version: "0.4.2"`).
 - **Retained apps on VM:** `compose-3312d0c25fc48cbe` (running), `mcp-test-nginx` (exited),
   `n8n` (`2.22.3`, running, `updateAvailable: false`), `plex` (`1.43.3`, running,
   `updateAvailable: false`).
@@ -67,9 +67,12 @@
 
 ## Next Concrete Action (Cold-Start Entry Point)
 
-1. **Awaiting explicit user approval** to prepare and promote stable release **`v0.4.2`**
-   (version bump PR `0.4.2` + `CHANGELOG.md` + `docs/RELEASE-NOTES-v0.4.2.md` + annotated tag
-   `v0.4.2` + GHCR `v0.4.2`/`stable`/`latest` digest promotion + GitHub Release with
-   digest-pinned Compose asset).
-2. After `v0.4.2` promotion, proceed to **Track 2 (`v0.5.0`)** — optional external OAuth 2.1 RS
-   harvest from preserved local branch `feat/dual-auth-local` (`4b1bad1`).
+Begin **Track 2 (`v0.5.0`)** from synced `origin/main` (see `PROJECT.md`):
+
+1. Harvest the completed optional external OAuth 2.1 Resource Server implementation from
+   preserved local branch `feat/dual-auth-local` (`4b1bad1` only; exclude `2b827ea`
+   ChatGPT/Authentik/Pinggy scraps).
+2. Keep static `MCP_AUTH_TOKEN` default and first-class; run Parent-verified quality gates +
+   live Hermes static & OAuth smoke UAT on ZimaOS v1.8.0.
+3. Clean up the stopped local Authentik Docker lab containers/volumes/files and retire
+   `feat/dual-auth-local` after Squash merge, then request user approval before `v0.5.0` release.

@@ -5,12 +5,13 @@ apply only to the recorded source/image, not every later build. For user install
 configuration, follow the [README](../README.md#zimaos-installation); for contribution setup,
 follow [CONTRIBUTING.md](../CONTRIBUTING.md). Agent ownership/governance belongs in AGENTS.md.
 
-`v0.4.1` is the selected stable release line; package and lockfile versions are `0.4.1`.
-It refines existing application reads without changing the 21-tool surface or permissions.
-Public notes are in [v0.4.1 notes](RELEASE-NOTES-v0.4.1.md). Git/Release/registry records below
-remain authoritative for publication state; selecting this source does not itself publish it.
-`v0.1.0` remains the first stable release, dated 2026-10-09 in the changelog;
-v0.1.0/v0.2.0/v0.3.0/v0.4.0 artifacts remain immutable historical releases.
+`v0.4.2` is the selected stable release line; package and lockfile versions are `0.4.2`.
+It hardens the HTTP boundary, patches vulnerable dependencies and base digest, and adds
+complete MCP tool annotations plus Hermes Agent setup guidance without changing the 21-tool
+surface or default-off permissions. Public notes are in [v0.4.2 notes](RELEASE-NOTES-v0.4.2.md).
+Git/Release/registry records below remain authoritative for publication state; selecting this
+source does not itself publish it. `v0.1.0` remains the first stable release, dated 2026-10-09
+in the changelog; v0.1.0/v0.2.0/v0.3.0/v0.4.0/v0.4.1 artifacts remain immutable historical releases.
 Publication state is authoritative in Git tags, GitHub Releases
 and GHCR version/alias readback. This document records the verified publication checkpoint below
 and the reusable release-process contract; later docs-only main commits do not change release identity.
@@ -23,6 +24,27 @@ Public v0.3.0 notes are in [release notes](RELEASE-NOTES-v0.3.0.md); retain the
 [first-release notes](RELEASE-NOTES-v0.1.0.md) as historical evidence. Do not change package
 visibility, delete registry versions/tags or create a final Git tag/GitHub Release without the
 corresponding explicit maintainer approval.
+
+## Completed v0.4.2 publication checkpoint (2026-11-30)
+
+- Security/Hermes PR [PR #54](https://github.com/lvgvs/zimaos-mcp-server/pull/54) (`bb3949f`)
+  and release preparation [PR #59](https://github.com/lvgvs/zimaos-mcp-server/pull/59) were
+  Squash merged at `6abc53814867ce0db85d0857d30f1813949ba59e`, the immutable release source
+  and tag target. Annotated tag object: `68573830cab26ec1c7aaf650c50483c8cf2adbc5`.
+- [GitHub Release v0.4.2](https://github.com/lvgvs/zimaos-mcp-server/releases/tag/v0.4.2)
+  is published, non-draft and non-prerelease. Its body matches `docs/RELEASE-NOTES-v0.4.2.md`.
+- Promoted & live-verified artifact:
+  `ghcr.io/lvgvs/zimaos-mcp-server@sha256:a680ad8dd6db309a92a5702a41d050c86815490fd40899d88882c062460d1dd7`.
+  `v0.4.2`, `stable`, and `latest` all match this exact digest (`release-image` run
+  `46461788677`, promoted without rebuilding; provenance/SBOM attestation retained).
+- Asset `zimaos-mcp-server-v0.4.2-compose.yaml` (4,121 bytes), SHA-256
+  `68ea9f15afa1a222ec2daf007590b1dd39f587edc8f6eaa63775a51f2d731b0c`. Anonymous downloaded
+  bytes match generated digest-pinned YAML; Compose validates and credential placeholders /
+  all five default-off permissions remain intact.
+- 893/893 mocked tests across 53 files, strict TypeScript/ESLint/Prettier/CodeQL, 0
+  `npm audit --omit=dev` & 0 GitHub Dependabot alerts, and live ZimaOS v1.8.0 UAT (including
+  updating the VM container `compose-3312d0c25fc48cbe` to the exact `v0.4.2` digest) passed.
+- Historical v0.1.0–v0.4.1 tags, Releases, assets and digests remain unchanged.
 
 ## Completed v0.4.1 publication checkpoint (2026-10-13)
 
