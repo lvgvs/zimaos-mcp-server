@@ -2,43 +2,48 @@
 
 ## Supported versions
 
-Security fixes target the current development line on `main` and its CI-verified images.
+Security fixes are released on the latest `main` branch and current minor release line.
+Older release lines do not receive backports unless explicitly announced.
 
-Use GitHub Releases and their Git tags to identify published fixes. Publishing a release
-does not imply long-term maintenance or backports for older or parallel release lines.
-Any maintenance or backport commitment must be explicitly stated.
+| Version | Supported          |
+| ------- | ------------------ |
+| `0.6.x` | Yes                |
+| `< 0.6` | No (upgrade first) |
 
 ## Reporting a vulnerability
 
-Please do **not** publish exploit details, credentials, tokens, private Compose contents, or other sensitive material in a public issue.
+**Do not publish** exploit details, credentials, tokens, or private Compose files in a
+public issue or pull request.
 
-Use GitHub's private vulnerability reporting flow from the public repository's **Security** tab if it is available.
+1. Use GitHub's **Private Vulnerability Reporting** under the repository's **Security**
+   tab.
+2. If private reporting is unavailable, open a brief public issue requesting a private
+   channel without including exploit details.
 
-If private vulnerability reporting is not available, open a minimal public issue asking the maintainer for a private reporting channel. Do not include exploit details in that issue.
+Please include in your private report:
 
-A useful private report includes:
+- Affected version, tag, or commit SHA
+- Affected MCP tool, HTTP route, or configuration mode
+- Clear reproduction steps (expected vs. actual behavior)
+- Security impact (e.g., credential/token exposure, auth or permission bypass, unsafe
+  mutation)
+- Suggested fix or mitigation, if any
 
-- affected version, tag, or commit;
-- affected MCP tool or endpoint;
-- reproduction steps;
-- expected and observed behavior;
-- security impact;
-- whether the issue can expose ZimaOS credentials, MCP auth tokens, app secrets, host access, or unsafe mutation;
-- any suggested mitigation.
+## Security boundaries & scope
 
-## Scope notes
+This server mediates access to a ZimaOS host through supported APIs. Authentication,
+`ALLOW_*` permission gates, OAuth scope intersection, secret redaction, Compose risk
+analysis, and single-shot mutation handling are all in scope.
 
-This server can perform privileged homelab operations through supported ZimaOS APIs, so authentication, permission boundaries, secret handling, Compose safety analysis, and mutation retry behavior are security-sensitive.
+### Deployment assumptions to keep in mind
 
-Known documented limitations are not automatically vulnerabilities, but reports showing that a limitation can bypass an intended security boundary are welcome.
-
-Static MCP bearer credentials are server-level grants, not per-user identities. Optional
-OAuth uses an external authorization server; token scopes can only restrict deployment policy.
-Default offline JWT verification cannot guarantee immediate per-token revocation. The optional
-JWT-plus-introspection profile additionally requires a live authenticated provider check on every
-request and fails closed on its failure; protect its separate introspection client secret.
-Bearer tokens can be replayed after theft. Use HTTPS, short-lived OAuth access tokens, private credential
-storage and provider grant/refresh-token revocation. See the
-[authentication contract and rollout status](docs/AUTHENTICATION.md) before deploying OAuth.
-
-See [README.md](README.md) and [PROJECT.md](PROJECT.md) for the documented security model and product boundary.
+- **Transport security:** The server does not terminate TLS. Deploy on a trusted LAN/VPN
+  or behind an HTTPS reverse proxy (HTTPS is required for OAuth mode).
+- **Bearer token model:** Static `MCP_AUTH_TOKEN` grants server-level access. In optional
+  OAuth 2.1 dual mode, token scopes can only restrict—never expand—deployment `ALLOW_*`
+  flags. Default offline JWT verification relies on short-lived tokens rather than
+  per-request revocation; enable `OAUTH_TOKEN_PROFILE=jwt-introspection` if live RFC 7662
+  revocation checks are required (see [`docs/AUTHENTICATION.md`](docs/AUTHENTICATION.md)).
+- **Documented limitations:** Known limitations in [`README.md`](README.md) and
+  [`docs/TOOL-USAGE.md`](docs/TOOL-USAGE.md) (such as app-generated secrets inside app
+  logs) are not vulnerabilities unless they allow bypassing an intended security boundary.
