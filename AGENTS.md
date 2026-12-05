@@ -201,7 +201,12 @@ one-shot write safety remain strictly fail-closed.
   transcripts into public docs.
 - Whenever public user-facing capabilities, flags, tools, auth, or setup change, update
   **both** `README.md` and `README.tr.md` in the **same commit** with semantic parity
-  (enforced by CI). Keep `Capabilities` and `Tool Reference` accurate and complete.
+  (enforced by CI). Keep capabilities and the Tool Reference accurate and complete.
+- Keep `CONTRIBUTING.md`, `SECURITY.md`, `docs/TOOL-USAGE(.tr).md`, and
+  `docs/AUTHENTICATION(.tr).md` current in the same PR or release whenever their scope
+  changes (e.g., update `SECURITY.md`'s supported-versions table on every minor release
+  and security-boundary change; update `CONTRIBUTING.md` when local checks, Node/Docker
+  prerequisites, or Compose files change).
 - Preserve the prominent near-top AI-development transparency disclosure in both READMEs.
 - Parent performs a human-reader editorial review of every substantial public-doc diff.
 
