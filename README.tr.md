@@ -20,7 +20,7 @@ ZimaOS kimlik bilgilerinizi yalnızca bu sunucu tutar. SSH, shell çalıştırma
 ayrıcalıklı (privileged) container modu veya doğrudan host dosya/veritabanı erişimi
 **kullanmaz**.
 
-**Güncel sürüm: `v0.6.0`** (25 araç: 17 salt okunur, 8 değişiklik yapan). Digest'i
+**Güncel sürüm: `v0.6.1`** (25 araç: 17 salt okunur, 8 değişiklik yapan). Digest'i
 sabitlenmiş kurulum Compose dosyasını [GitHub Sürümleri](https://github.com/lvgvs/zimaos-mcp-server/releases)
 sayfasından indirebilirsiniz.
 
@@ -199,7 +199,7 @@ Ayrıntılı araç sözleşmeleri, sınırlar ve güvenlik semantiği için
 
 ## Belgeler
 
-- [Sürümler](https://github.com/lvgvs/zimaos-mcp-server/releases) ve [v0.6.0 sürüm notları](docs/RELEASE-NOTES-v0.6.0.md)
+- [Sürümler](https://github.com/lvgvs/zimaos-mcp-server/releases) ve [v0.6.1 sürüm notları](docs/RELEASE-NOTES-v0.6.1.md)
 - [Kimlik doğrulama ve isteğe bağlı OAuth 2.1 kurulumu](docs/AUTHENTICATION.tr.md)
 - [Araç kullanımı ve güvenlik ayrıntıları](docs/TOOL-USAGE.tr.md)
 - [Değişiklik günlüğü](CHANGELOG.md) · [Güvenlik politikası](SECURITY.md) · [Katkıda bulunma](CONTRIBUTING.md)
