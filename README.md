@@ -18,7 +18,7 @@ MCP client → ZimaOS MCP Server (auth + permissions) → supported ZimaOS APIs
 Only this server holds your ZimaOS credentials. It does **not** use SSH, shell execution,
 the Docker socket, privileged container mode, or direct host file/database access.
 
-**Current release: `v0.6.0`** (25 tools: 17 read-only, 8 mutating). Download the exact
+**Current release: `v0.6.1`** (25 tools: 17 read-only, 8 mutating). Download the exact
 digest-pinned Compose file from [GitHub Releases](https://github.com/lvgvs/zimaos-mcp-server/releases).
 
 ## What it can do
@@ -191,7 +191,7 @@ For detailed tool contracts, edge cases, and safety guarantees, see
 
 ## Documentation
 
-- [Releases](https://github.com/lvgvs/zimaos-mcp-server/releases) & [v0.6.0 release notes](docs/RELEASE-NOTES-v0.6.0.md)
+- [Releases](https://github.com/lvgvs/zimaos-mcp-server/releases) & [v0.6.1 release notes](docs/RELEASE-NOTES-v0.6.1.md)
 - [Authentication & optional OAuth 2.1 setup](docs/AUTHENTICATION.md)
 - [Tool usage & safety details](docs/TOOL-USAGE.md)
 - [Changelog](CHANGELOG.md) · [Security policy](SECURITY.md) · [Contributing](CONTRIBUTING.md)

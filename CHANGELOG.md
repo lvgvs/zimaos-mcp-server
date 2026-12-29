@@ -6,6 +6,19 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.6.1] - 2026-12-29
+
+### Security
+
+- Update transitive Hono to 4.13.28, resolving the AWS Lambda adapter Host-header
+  advisory. This server does not deploy the affected AWS Lambda adapter.
+
+### Changed
+
+- Update MCP server/client to 2.6.0 and Node transport to 2.1.3.
+- Refresh the pinned Node 22 Alpine build/runtime image digest.
+- Keep all 25 tools and independent default-off mutation permissions unchanged.
+
 ## [0.6.0] - 2026-11-30
 
 ### Added
