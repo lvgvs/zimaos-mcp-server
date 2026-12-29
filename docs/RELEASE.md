@@ -5,7 +5,29 @@ apply only to the recorded source/image, not every later build. For user install
 configuration, follow the [README](../README.md#zimaos-installation); for contribution setup,
 follow [CONTRIBUTING.md](../CONTRIBUTING.md). Agent ownership/governance belongs in AGENTS.md.
 
-`v0.6.0` is the selected stable release line; package and lockfile versions are `0.6.0`.
+## Completed v0.6.1 publication checkpoint (2026-12-29)
+
+- Current stable patch: **v0.6.1**, source `12b656dcd5c4e7a2fed842e0ab1ce88c41736c06`
+  (Squash PR #90); MCP SDK/Hono and pinned Node 22 Alpine maintenance only.
+- GitHub Release: https://github.com/lvgvs/zimaos-mcp-server/releases/tag/v0.6.1
+- Image index: `sha256:a5e16ad065680bd89c22eef2c0e6550989abee74077d7ff73a3c159581dc135f`.
+  Version/stable/latest readback matches; promotion run `52580559976` reused the existing
+  trusted-main artifact, without rebuilding.
+- Compose asset SHA-256: `27cf3bc71955a1a37d4174c7fc94cc40a88b627c30e607a1fe07209ce020f449`;
+  download compared byte-for-byte and Compose validated.
+- Parent local gates passed: 1,200 tests, format/lint/production and test TypeScript/build,
+  Docker build, both Compose configs, full and production audit (0).
+- Exact-source CI `52580198128`, CodeQL `52580197567`, GHCR `52580343898`: success;
+  independent dependency/base review found no blockers.
+- Disposable VM app `compose-3312d0c25fc48cbe` updated to this exact digest; YAML readback,
+  ready health and MCP version 0.6.1 verified. Modern 25-tool annotations, read/dry-run
+  diagnostics, credential guard, declined risky approval, legacy read/risky refusal and
+  HTTP auth/malformed-target/duplicate-auth/static PRM checks passed. Baseline apps intact.
+- Historical source/tag/image records below remain unchanged.
+
+## Historical v0.6.0 release overview
+
+`v0.6.0` introduced the current feature surface; package and lockfile versions were `0.6.0`.
 It adds 4 bounded read-only diagnostic tools — read-only network diagnostics
 (`get_network_interfaces`, `get_network_interface_settings`, `get_zerotier_status`) and
 per-app container resource usage (`get_app_resource_usage`) — expanding the MCP surface
